@@ -1,0 +1,58 @@
+name: Multi-OS Release Packaging
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows Portable ZIP & Inno Setup Installer
+        shell: powershell
+        run: |
+          .\Packaging\Build-Installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          path: dist/*
+
+  build-posix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package macOS & Linux Universal Tarballs
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          mkdir -p dist stage/updatescan
+          cp cross-platform/updatescan.py cross-platform/install.sh appdb.json config.ini LICENSE README.md README.en.md COMMERCIAL.md stage/updatescan/
+          chmod +x stage/updatescan/updatescan.py stage/updatescan/install.sh
+          tar -C stage -czf "dist/UpdateScan-v${VER}-macOS-Universal.tar.gz" updatescan
+          tar -C stage -czf "dist/UpdateScan-v${VER}-Linux-Universal.tar.gz" updatescan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: posix-packages
+          path: dist/*
+
+  publish-release:
+    needs: [ build-windows, build-posix ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true

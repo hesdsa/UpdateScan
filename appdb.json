@@ -1,0 +1,3626 @@
+﻿{
+  "_说明": "国内外常用软件版本参考库。Match 匹配注册表 DisplayName（任一关键词命中即视为已安装）；Latest 为内置参考版本。扫描时优先从发布方官网接口、官方更新 feed 或 winget 目录获取最新版，失败才回退 Latest；在线结果缓存 1 小时。没有稳定公开版本接口的软件标明客户端内更新、商店更新或系统渠道，不伪造在线版本。",
+  "Updated": "2026-11-30",
+  "Apps": [
+    {
+      "Name": "微信",
+      "MatchNameRegex": "(?i)^\\s*(?:WeChat|微信)(?:\\s+v?\\d+(?:\\.\\d+)*)?(?:\\s*\\((?:x86|x64|arm64|32-bit|64-bit)\\))?\\s*$",
+      "Match": [
+        "WeChat",
+        "微信"
+      ],
+      "Latest": "4.2.0.13",
+      "Desc": "腾讯微信 PC 客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://windows.weixin.qq.com/?lang=zh_CN",
+        "Regex": "下载\\s*([\\d.]+)",
+        "TakeMax": true
+      },
+      "Download": "https://windows.weixin.qq.com/"
+    },
+    {
+      "Name": "企业微信",
+      "MatchNameRegex": "(?i)^\\s*(?:WeCom|企业微信)(?:\\s+v?\\d+(?:\\.\\d+)*)?(?:\\s*\\((?:x86|x64|arm64|32-bit|64-bit)\\))?\\s*$",
+      "Match": [
+        "WeCom",
+        "企业微信"
+      ],
+      "Latest": "5.0.13.6005",
+      "Desc": "腾讯企业微信",
+      "WingetId": "Tencent.WeCom",
+      "AllowCatalogUpgrade": true,
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://work.weixin.qq.com/wework_admin/commdownload?platform=win&from=wwindex",
+        "HeadRedirect": true,
+        "Regex": "(?i)^https://dldir1\\.qq\\.com/wework/work_weixin/WeCom_(\\d+(?:\\.\\d+){3})\\.exe(?:\\?[^\\s]+)?$"
+      },
+      "Download": "https://work.weixin.qq.com/#indexDownload",
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "企业微信使用客户端内更新，避免命令行安装覆盖登录与策略配置。"
+    },
+    {
+      "Name": "QQ",
+      "Match": [
+        "QQ"
+      ],
+      "Latest": "9.9.33.52230",
+      "Desc": "腾讯 QQ（桌面）",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://cdn-go.cn/qq-web/im.qq.com_new/latest/rainbow/windowsConfig.js",
+        "Regex": "(?i)\"ntDownloadUrl\"\\s*:\\s*\"https://qqdl\\.gtimg\\.cn/qqfile/QQNTV2/(\\d+\\.\\d+\\.\\d+)/release/[^\"]+\\.exe\""
+      },
+      "Download": "https://im.qq.com/pcqq",
+      "MatchNameRegex": "(?i)^\\s*(?:腾讯\\s*)?QQ(?:\\s*(?:NT|v?\\d+(?:\\.\\d+)*|\\((?:x86|x64|arm64)\\)))*\\s*$",
+      "WingetId": "Tencent.QQ.NT",
+      "ManualOnly": true,
+      "UpdateChannel": "原渠道更新",
+      "ManualNote": "官网核对 QQ NT Windows 版主版本，具体构建号由 QQ 自带更新维护。"
+    },
+    {
+      "Name": "TIM",
+      "Match": [
+        "TIM"
+      ],
+      "Latest": "4.0.1",
+      "Desc": "腾讯 TIM 办公版",
+      "Download": "https://office.qq.com/download.html"
+    },
+    {
+      "Name": "钉钉",
+      "Match": [
+        "DingTalk",
+        "钉钉"
+      ],
+      "Latest": "7.5.20",
+      "Desc": "阿里巴巴钉钉",
+      "Download": "https://www.dingtalk.com/download",
+      "WingetId": "Alibaba.DingTalk",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Alibaba.DingTalk"
+      }
+    },
+    {
+      "Name": "飞书",
+      "Match": [
+        "Feishu",
+        "Lark",
+        "飞书"
+      ],
+      "Latest": "7.30.9",
+      "Desc": "字节跳动飞书",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.feishu.cn/api/downloads",
+        "Regex": "Windows@V([\\d.]+)"
+      },
+      "Download": "https://www.feishu.cn/download",
+      "WingetId": "ByteDance.Feishu"
+    },
+    {
+      "Name": "WPS Office",
+      "Match": [
+        "WPS Office",
+        "WPSOffice"
+      ],
+      "Latest": "12.1.0.29690",
+      "Desc": "金山 WPS 办公套件（原 .CN 目录 12.1.0.29161 长期滞后，改用国际目录）",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Kingsoft.WPSOffice"
+      },
+      "Download": "https://www.wps.com/download/",
+      "UpdateChannel": "软件内更新",
+      "ManualOnly": true,
+      "ManualNote": "已安装国际版；请在 WPS 软件内检查更新，避免国际版与国内版互相覆盖。",
+      "Installer": {
+        "UrlTemplate": "https://wdl1.pcfg.cache.wpscdn.com/wpsdl/wpsoffice/download/{version}/500.1001/WPSOffice_{build}.exe",
+        "Type": "exe",
+        "Args": "/S"
+      }
+    },
+    {
+      "Name": "网易云音乐",
+      "Match": [
+        "网易云音乐",
+        "CloudMusic",
+        "NetEase Cloud Music"
+      ],
+      "Latest": "3.1.43.205627",
+      "Desc": "网易云音乐",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://interface.music.163.com/api/appcustomconfig/get?channel=netease&os=pc",
+        "Fields": [
+          "data",
+          "web-new-download",
+          "pc64",
+          "appVersion"
+        ],
+        "Headers": {
+          "Referer": "https://music.163.com/"
+        }
+      },
+      "Download": "https://music.163.com/download",
+      "WingetId": "NetEase.CloudMusic"
+    },
+    {
+      "Name": "QQ音乐",
+      "Match": [
+        "QQ音乐",
+        "QQMusic"
+      ],
+      "Latest": "22.8.2",
+      "Desc": "腾讯 QQ 音乐",
+      "Download": "https://y.qq.com/download",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://y.qq.com/download/download.html",
+        "Regex": "class=\"product_list__version\">最新版\\s*[:：]\\s*([\\d.]+)"
+      }
+    },
+    {
+      "Name": "酷狗音乐",
+      "Match": [
+        "酷狗音乐",
+        "KuGou"
+      ],
+      "Latest": "20.1.61",
+      "Desc": "酷狗音乐",
+      "Download": "https://www.kugou.com/download",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://download.kugou.com/",
+        "Regex": "class=\"tuijian_product_version\">V?([\\d.]+)"
+      }
+    },
+    {
+      "Name": "百度网盘",
+      "Match": [
+        "百度网盘",
+        "BaiduNetdisk",
+        "Baidu Netdisk"
+      ],
+      "Latest": "8.9.7",
+      "Desc": "百度网盘客户端",
+      "WingetId": "Baidu.BaiduNetdisk",
+      "AllowCatalogUpgrade": true,
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://wangpan.baidu.com/disk/cmsdata?do=client",
+        "Regex": "(?i)\"url\"\\s*:\\s*\"https://issuepcdn\\.baidupcs\\.com/issue/netdisk/yunguanjia/BaiduNetdisk_(\\d+\\.\\d+\\.\\d+)\\.\\d+\\.exe\""
+      },
+      "Download": "https://pan.baidu.com/download",
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "按官网 Windows 客户端的主版本与本机比较，具体构建号由客户端内更新。"
+    },
+    {
+      "Name": "迅雷",
+      "Match": [
+        "迅雷",
+        "Thunder"
+      ],
+      "Latest": "12.4.10.3940",
+      "Desc": "迅雷下载客户端（winget 官方目录，发布者 深圳市迅雷网络技术有限公司；目录已改用年份版本号）",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Thunder.Thunder"
+      },
+      "Download": "https://www.xunlei.com/",
+      "Installer": {
+        "UrlTemplate": "https://down.sandai.net/thunder_pc/ThunderSetup{version}xl.exe",
+        "Type": "nullsoft",
+        "Args": "/S"
+      }
+    },
+    {
+      "Name": "抖音",
+      "Match": [
+        "抖音",
+        "Douyin"
+      ],
+      "Latest": "8.8.0",
+      "Desc": "抖音桌面版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.douyin.com/downloadpage/pc",
+        "ReviewedPackage": {
+          "Kind": "VerifiedPackageRelease",
+          "Url": "https://lf-douyin-pc-web.douyinstatic.com/obj/douyin-pc-web/douyin-pc-client/7044145585217083655/releases/593955887/8.8.1/win32-ia32/douyin-v8.8.1-win32-ia32-default.exe",
+          "ETag": "0ecf6050fa31d0636ef4a1eb61d69f8f",
+          "Length": 265375664,
+          "Version": "8.8.1"
+        },
+        "Regex": "(?i)douyin-v(\\d+(?:\\.\\d+)+)-win32-(?:ia32|x64)[^%/\"\\s]{0,35}\\.exe",
+        "TakeMax": true
+      },
+      "Download": "https://www.douyin.com/downloadpage",
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "官网提供 Windows 版本。安装由客户端原渠道处理。",
+      "WingetId": "ByteDance.Douyin",
+      "AllowCatalogUpgrade": true
+    },
+    {
+      "Name": "哔哩哔哩",
+      "Match": [
+        "哔哩哔哩",
+        "bilibili"
+      ],
+      "Latest": "1.20.0",
+      "Desc": "B站客户端",
+      "MatchNameRegex": "(?i)^\\s*(?:哔哩哔哩|bilibili)(?:\\s+(?:桌面版|客户端|Desktop|v?\\d+(?:\\.\\d+)+))?\\s*$",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://api.bilibili.com/x/elec-frontend/update/latest.yml",
+        "Regex": "(?m)^version:[ \\t]+(\\d+(?:\\.\\d+){2})[ \\t]*\\r?$"
+      },
+      "Download": "https://www.bilibili.com/download/",
+      "WingetId": "Bilibili.Bilibili",
+      "AllowCatalogUpgrade": true,
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "哔哩哔哩桌面客户端随客户端自动更新。"
+    },
+    {
+      "Name": "爱奇艺",
+      "Match": [
+        "爱奇艺",
+        "iQIYI"
+      ],
+      "Latest": "14.9.0.10269",
+      "Desc": "爱奇艺影音",
+      "Download": "https://www.iqiyi.com/appstore.html",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://store.iqiyi.com/",
+        "Regex": "class=\"computer-download-meta-ver\">([\\d.]+)"
+      }
+    },
+    {
+      "Name": "腾讯视频",
+      "Match": [
+        "腾讯视频",
+        "Tencent Video"
+      ],
+      "Latest": "12.0.0",
+      "Desc": "腾讯视频客户端",
+      "Download": "https://v.qq.com/download/",
+      "WingetId": "Tencent.TencentVideo",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Tencent.TencentVideo"
+      }
+    },
+    {
+      "Name": "优酷",
+      "Match": [
+        "优酷",
+        "Youku"
+      ],
+      "Latest": "9.0.0",
+      "Desc": "优酷视频客户端",
+      "Download": "https://www.youku.com/download"
+    },
+    {
+      "Name": "Google Chrome",
+      "Match": [
+        "Google Chrome"
+      ],
+      "Latest": "157.0.8103.50",
+      "Desc": "谷歌浏览器",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://versionhistory.googleapis.com/v1/chrome/platforms/win64/channels/stable/versions/all/releases?filter=endtime%3Dnone%2Cfraction%3D1&order_by=version%20desc",
+        "Fields": [
+          "releases",
+          "0",
+          "version"
+        ]
+      },
+      "Download": "https://www.google.com/chrome/",
+      "WingetId": "Google.Chrome",
+      "Installer": {
+        "Url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi",
+        "Type": "msi",
+        "Args": "/qn /norestart NOGOOGLEUPDATEPING=1"
+      }
+    },
+    {
+      "Name": "Node.js",
+      "Match": ["Node.js"],
+      "MatchNameRegex": "^Node\\.js$",
+      "MatchPublisherRegex": "^(Node\\.js Foundation|OpenJS Foundation|Node\\.js)$",
+      "Latest": "",
+      "Desc": "Node.js 同主版本 Windows 正式版",
+      "Api": {"Kind":"NodeRelease","Url":"https://nodejs.org/dist/index.json"},
+      "Download": "https://nodejs.org/en/download",
+      "WingetId": "OpenJS.NodeJS.LTS"
+    },
+    {
+      "Name": "Microsoft Edge",
+      "MatchNameRegex": "^Microsoft Edge$",
+      "Match": [
+        "Microsoft Edge"
+      ],
+      "Latest": "157.0.4341.46",
+      "Desc": "微软 Edge 浏览器",
+      "Api": {
+        "Kind": "Edge",
+        "Url": "https://edgeupdates.microsoft.com/api/products"
+      },
+      "Download": "https://www.microsoft.com/edge",
+      "WingetId": "Microsoft.Edge",
+      "Installer": {
+        "Kind": "EdgeApi",
+        "Type": "msi",
+        "Args": "/qn /norestart"
+      }
+    },
+    {
+      "Name": "火狐浏览器",
+      "Match": [
+        "Firefox"
+      ],
+      "Latest": "159.0.1",
+      "Desc": "Mozilla Firefox",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://product-details.mozilla.org/1.0/firefox_versions.json",
+        "Fields": [
+          "LATEST_FIREFOX_VERSION"
+        ]
+      },
+      "Download": "https://www.mozilla.org/firefox/",
+      "WingetId": "Mozilla.Firefox"
+    },
+    {
+      "Name": "7-Zip",
+      "Match": [
+        "7-Zip"
+      ],
+      "Latest": "26.06",
+      "Desc": "开源压缩工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.7-zip.org/",
+        "Regex": "7-Zip (\\d+\\.\\d+(?:\\.\\d+)?)"
+      },
+      "Download": "https://www.7-zip.org/",
+      "WingetId": "7zip.7zip"
+    },
+    {
+      "Name": "WinRAR",
+      "Match": [
+        "WinRAR"
+      ],
+      "Latest": "7.13",
+      "Desc": "压缩软件",
+      "Download": "https://www.win-rar.com/download.html",
+      "WingetId": "RARLab.WinRAR",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.rarlab.com/download.htm",
+        "Regex": "(?is)href=\"/rar/winrar-x64-\\d+\\.exe\">\\s*<b>WinRAR 64-bit (\\d+\\.\\d+)</b>"
+      }
+    },
+    {
+      "Name": "PotPlayer",
+      "Match": [
+        "PotPlayer"
+      ],
+      "Latest": "250901",
+      "Desc": "视频播放器",
+      "Download": "https://potplayer.daum.net/",
+      "WingetId": "Daum.PotPlayer",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Daum.PotPlayer"
+      }
+    },
+    {
+      "Name": "VLC",
+      "Match": [
+        "VLC media player"
+      ],
+      "Latest": "3.0.24",
+      "Desc": "VLC 播放器",
+      "Download": "https://www.videolan.org/vlc/",
+      "WingetId": "VideoLAN.VLC",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.videolan.org/vlc/download-windows.html",
+        "Regex": "(?i)vlc-(\\d+(?:\\.\\d+)+)-win64\\.exe"
+      }
+    },
+    {
+      "Name": "搜狗输入法",
+      "Match": [
+        "搜狗输入法",
+        "搜狗拼音输入法",
+        "Sogou"
+      ],
+      "Latest": "16.10.0.6009",
+      "Desc": "搜狗拼音输入法",
+      "MatchNameRegex": "(?i)^\\s*(?:搜狗(?:拼音)?输入法|Sogou(?: Pinyin)?(?: Input(?: Method)?)?)(?:\\s+v?\\d+(?:\\.\\d+)*(?:\\s*正式版)?)?\\s*$",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://pinyin.sogou.com/windows/",
+        "Regex": "(?i)<version>\\s*(\\d+(?:\\.\\d+){3})\\s*</version>",
+        "TakeMax": true
+      },
+      "Download": "https://pinyin.sogou.com/",
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "通过官网完整构建号核对 WinGet 安装包。",
+      "WingetId": "Sogou.SogouInput",
+      "AllowCatalogUpgrade": true
+    },
+    {
+      "Name": "微信输入法",
+      "Match": [
+        "微信输入法",
+        "WeType"
+      ],
+      "Latest": "2.1.1",
+      "Desc": "微信键盘输入法",
+      "Download": "https://z.weixin.qq.com/",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://z.weixin.qq.com/",
+        "Regex": "\"title\":\"微信输入法\\s*(\\d+(?:\\.\\d+){1,3})\\s+for Windows",
+        "TakeMax": true
+      }
+    },
+    {
+      "Name": "火绒",
+      "Match": [
+        "火绒",
+        "Huorong"
+      ],
+      "Latest": "6.0.4",
+      "Desc": "火绒安全软件",
+      "Download": "https://www.huorong.cn/"
+    },
+    {
+      "Name": "腾讯电脑管家",
+      "Match": [
+        "电脑管家",
+        "PCMgr"
+      ],
+      "Latest": "18.0.0",
+      "Desc": "腾讯电脑管家",
+      "Download": "https://guanjia.qq.com/"
+    },
+    {
+      "Name": "网易UU加速器",
+      "Match": [
+        "UU加速器",
+        "UU加速",
+        "网易UU"
+      ],
+      "Latest": "6.25.1",
+      "Desc": "网易 UU 加速器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://adl.netease.com/d/g/uu/c/gw?type=pc",
+        "Regex": "pc_link\\s*=\\s*\\\"[^\\\"]*/UU-(\\d+(?:\\.\\d+)+)\\.exe(?:\\?[^\\\"]*)?\\\"",
+        "TakeMax": true
+      },
+      "Download": "https://uu.163.com/",
+      "ManualOnly": true,
+      "ManualNote": "勾选后由 UpdateScan 下载并打开原厂安装窗口，结束后回验版本。",
+      "Installer": {
+        "Mode": "Interactive",
+        "LinkPage": "https://adl.netease.com/d/g/uu/c/gw?type=pc",
+        "LinkRegex": "pc_link\\s*=\\s*\"(https://[^\"]*/UU-[0-9.]+\\.exe(?:\\?[^\"]*)?)\"",
+        "Type": "exe",
+        "SignerName": "NetEase (Hangzhou) Network Co., Ltd",
+        "VerifyRegistryKey": "NeteaseGacc"
+      }
+    },
+    {
+      "Name": "Everything",
+      "Match": [
+        "Everything"
+      ],
+      "Latest": "1.4.1.1032",
+      "Desc": "文件搜索工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.voidtools.com/",
+        "Regex": "Everything ([0-9a-z\\.]+)"
+      },
+      "Download": "https://www.voidtools.com/downloads/",
+      "WingetId": "voidtools.Everything"
+    },
+    {
+      "Name": "Snipaste",
+      "Match": [
+        "Snipaste"
+      ],
+      "Latest": "3.4.1",
+      "Desc": "截图贴图工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.snipaste.com/download.html",
+        "Regex": "([\\d]+\\.[\\d]+\\.[\\d]+)"
+      },
+      "Download": "https://www.snipaste.com/download.html",
+      "WingetId": "Snipaste.Snipaste"
+    },
+    {
+      "Name": "ToDesk",
+      "Match": [
+        "ToDesk"
+      ],
+      "Latest": "5.3.1",
+      "Desc": "远程桌面",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.todesk.com/download.html",
+        "Regex": "\"https:(?:/|\\\\u002[fF]){2}dl\\.todesk\\.com(?:/|\\\\u002[fF])(?:irrigation|windows)(?:/|\\\\u002[fF])ToDesk_(\\d+(?:\\.\\d+){3})\\.exe\""
+      },
+      "Download": "https://www.todesk.com/download.html",
+      "ManualOnly": true,
+      "ManualNote": "勾选后由 UpdateScan 下载并打开原厂安装窗口，结束后回验版本。",
+      "Installer": {
+        "Mode": "Interactive",
+        "LinkPage": "https://www.todesk.com/download.html",
+        "LinkRegex": "\"(https://dl\\.todesk\\.com/(?:irrigation|windows)/ToDesk_{version}\\.exe)\"",
+        "Type": "exe",
+        "SignerName": "Hainan YouQu Technology Co., Ltd",
+        "VerifyRegistryKey": "ToDesk"
+      }
+    },
+    {
+      "Name": "向日葵",
+      "Match": [
+        "向日葵",
+        "Sunlogin"
+      ],
+      "Latest": "16.1.0.26218",
+      "Desc": "向日葵远程控制（Microsoft Store 官方包）",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "XPDDRBQ2D1N7NJ"
+      },
+      "Download": "https://sunlogin.oray.com/download"
+    },
+    {
+      "Name": "剪映",
+      "Match": [
+        "剪映",
+        "JianyingPro",
+        "CapCut"
+      ],
+      "Latest": "6.0.0",
+      "Desc": "剪映专业版",
+      "Download": "https://www.capcut.cn/"
+    },
+    {
+      "Name": "CAJViewer",
+      "Match": [
+        "CAJViewer"
+      ],
+      "Latest": "7.6.0",
+      "Desc": "知网阅读器",
+      "Download": "https://cajviewer.cnki.net/"
+    },
+    {
+      "Name": "OBS Studio",
+      "Match": [
+        "OBS Studio"
+      ],
+      "Latest": "33.0.1",
+      "Desc": "OBS 直播录屏",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/obsproject/obs-studio/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://obsproject.com/download",
+      "WingetId": "OBSProject.OBSStudio"
+    },
+    {
+      "Name": "Notepad++",
+      "Match": [
+        "Notepad++"
+      ],
+      "Latest": "8.9.9",
+      "Desc": "文本编辑器",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://notepad-plus-plus.org/downloads/",
+      "WingetId": "Notepad++.Notepad++"
+    },
+    {
+      "Name": "Telegram",
+      "Match": [
+        "Telegram Desktop",
+        "Telegram",
+        "TelegramMessengerLLP.TelegramDesktop"
+      ],
+      "Latest": "7.4.1",
+      "Desc": "Telegram 桌面版",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/telegramdesktop/tdesktop/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://desktop.telegram.org/",
+      "WingetId": "Telegram.TelegramDesktop",
+      "StoreProductId": "9NZTWSQNTD0S",
+      "Installer": {
+        "UrlTemplate": "https://github.com/telegramdesktop/tdesktop/releases/download/v{version}/td-setup-win-{arch}-{version}.exe",
+        "MatchExeArchitecture": "Telegram.exe",
+        "Type": "inno",
+        "Args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
+      }
+    },
+    {
+      "Name": "OpenCode",
+      "Match": ["OpenCode", "ai.opencode.desktop"],
+      "MatchNameRegex": "(?i)^(?:OpenCode(?:\\s+v?2\\.\\d+(?:\\.\\d+)+(?:\\.\\d+)?)?|ai\\.opencode\\.desktop)$",
+      "MatchPublisherRegex": "(?i)^OpenCode$",
+      "LocalVersionRegex": "^2\\.",
+      "Latest": "",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://opencode.ai/update/api/latest/desktop/opencode/latest.yml",
+        "Regex": "(?m)^version:[ \\t]*(2\\.\\d+\\.\\d+)[ \\t]*\\r?$"
+      },
+      "Download": "https://opencode.ai/download",
+      "Installer": {
+        "Kind": "ElectronFeed",
+        "File": "opencode-desktop-win-{arch}.exe",
+        "Base": "https://opencode.ai/files/bin/{version}/"
+      }
+    },
+    {
+      "Name": "Git",
+      "Match": [
+        "Git"
+      ],
+      "Latest": "2.56.0",
+      "Desc": "Git 版本控制",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/git-for-windows/git/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://git-scm.com/download/win",
+      "WingetId": "Git.Git",
+      "Installer": {
+        "Kind": "GitHubReleaseInstaller",
+        "VersionPattern": "^\\d+\\.\\d+\\.\\d+\\.windows\\.\\d+$",
+        "MatchExeArchitecture": "git-bash.exe",
+        "VerifyRegistryKey": "Git_is1",
+        "Type": "inno",
+        "Args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+        "Files": {
+          "x64": "Git-{numericVersion}-64-bit.exe",
+          "arm64": "Git-{numericVersion}-arm64.exe"
+        }
+      }
+    },
+    {
+      "Name": "Clash Verge",
+      "Match": [
+        "Clash Verge"
+      ],
+      "Latest": "2.5.10",
+      "Desc": "Clash 图形客户端",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/clash-verge-rev/clash-verge-rev/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://github.com/clash-verge-rev/clash-verge-rev/releases",
+      "WingetId": "ClashVergeRev.ClashVergeRev"
+    },
+    {
+      "Name": "FlClash",
+      "Match": [
+        "FlClash"
+      ],
+      "Latest": "0.9.3",
+      "Desc": "FlClash 客户端",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/chen08209/FlClash/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://github.com/chen08209/FlClash/releases"
+    },
+    {
+      "Name": "Cherry Studio",
+      "Match": [
+        "Cherry Studio"
+      ],
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/CherryHQ/cherry-studio/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://github.com/CherryHQ/cherry-studio/releases/latest",
+      "WingetId": "kangfenmao.CherryStudio",
+      "Installer": {
+        "UrlTemplate": "https://github.com/CherryHQ/cherry-studio/releases/download/v{version}/Cherry-Studio-{version}-win-{arch}-setup.exe",
+        "Type": "nullsoft",
+        "Args": "/S",
+        "MatchExeArchitecture": "Cherry Studio.exe",
+        "Architectures": ["x64", "arm64"],
+        "VerifyRegistryKey": "41a4ccd8-bcc0-5710-9eee-0e164da68057",
+        "VerifyRegisteredExecutable": true,
+        "SignerName": "上海千彗科技有限公司"
+      }
+    },
+    {
+      "Name": "Ollama",
+      "Match": [
+        "Ollama"
+      ],
+      "Latest": "0.40.15",
+      "Desc": "本地大模型运行",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/ollama/ollama/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://ollama.com/download",
+      "WingetId": "Ollama.Ollama"
+    },
+    {
+      "Name": "PyCharm",
+      "Match": [
+        "PyCharm"
+      ],
+      "Latest": "263.7307.206",
+      "Desc": "JetBrains Python IDE；注册表 DisplayVersion 是构建号，必须比 API 的 build 字段而非 version（产品版本号 2026.3）",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://data.services.jetbrains.com/products/releases?code=PCP&latest=true&type=release",
+        "Fields": [
+          "PCP",
+          "0",
+          "build"
+        ]
+      },
+      "Download": "https://www.jetbrains.com/pycharm/download/",
+      "WingetId": "JetBrains.PyCharm"
+    },
+    {
+      "Name": "HiBit Uninstaller",
+      "Match": [
+        "HiBit Uninstaller"
+      ],
+      "Latest": "4.0.10",
+      "Desc": "卸载清理工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.hibitsoft.ir/Uninstaller.html",
+        "Regex": "HiBitUninstaller-setup-([\\d.]+)\\.exe"
+      },
+      "Download": "https://www.hibitsoft.ir/Uninstaller.html",
+      "WingetId": "HiBitSoftware.HiBitUninstaller"
+    },
+    {
+      "Name": "Filee",
+      "MatchNameRegex": "^Filee$",
+      "WingetId": "KnifeLemon.Filee",
+      "AllowCatalogUpgrade": true,
+      "Match": [
+        "Filee"
+      ],
+      "Latest": "2.3.0",
+      "Desc": "开源格式转换器",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/KnifeLemon/Filee/releases/latest",
+        "Fields": [
+          "tag_name"
+        ]
+      },
+      "Download": "https://github.com/KnifeLemon/Filee/releases"
+    },
+    {
+      "Name": "ZCode",
+      "Match": [
+        "ZCode"
+      ],
+      "Desc": "Z.ai 代码智能体",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://zcode.z.ai/cn/docs/install",
+        "Regex": "https://cdn-zcode\\.z\\.ai/zcode/electron/releases/(\\d+(?:\\.\\d+)+)/windows-x64/ZCode-\\1-win-x64\\.exe",
+        "TakeMax": true
+      },
+      "Download": "https://zcode.z.ai/cn/docs/install",
+      "WingetId": "ZhipuAI.ZCode"
+    },
+    {
+      "Name": "FxSound",
+      "Match": [
+        "FxSound"
+      ],
+      "Latest": "1.2.16.0",
+      "Desc": "音效增强器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/fxsound2/fxsound-app/releases/latest",
+        "Regex": "<title>Release\\s+Version\\s+(\\d+(?:\\.\\d+)+)"
+      },
+      "Download": "https://www.fxsound.com/",
+      "AllowLocalAhead": true
+    },
+    {
+      "Name": "Kimi",
+      "Match": [
+        "Kimi"
+      ],
+      "Latest": "3.2.24",
+      "Desc": "月之暗面 Kimi",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "MoonshotAI.Kimi"
+      },
+      "Download": "https://kimi.moonshot.cn/"
+    },
+    {
+      "Name": "豆包",
+      "Match": [
+        "豆包",
+        "Doubao"
+      ],
+      "Latest": "2.33.5",
+      "Desc": "字节豆包",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "ByteDance.Doubao"
+      },
+      "Download": "https://www.doubao.com/"
+    },
+    {
+      "Name": "元宝",
+      "Match": [
+        "元宝",
+        "Yuanbao"
+      ],
+      "Latest": "2.92.1",
+      "Desc": "腾讯元宝",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Tencent.Yuanbao"
+      },
+      "Download": "https://yuanbao.tencent.com/"
+    },
+    {
+      "Name": "夸克网盘",
+      "Match": [
+        "夸克网盘",
+        "QuarkCloud"
+      ],
+      "Latest": "3.24.0",
+      "Desc": "夸克网盘",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Alibaba.QuarkCloudDrive"
+      },
+      "Download": "https://pan.quark.cn/"
+    },
+    {
+      "Name": "千问",
+      "Match": [
+        "千问",
+        "Qianwen"
+      ],
+      "Latest": "5.1.5.294",
+      "Desc": "通义千问",
+      "Download": "https://tongyi.aliyun.com/qianwen/",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Alibaba.Qianwen"
+      }
+    },
+    {
+      "Name": "直播伴侣",
+      "Match": [
+        "直播伴侣",
+        "StreamingTool"
+      ],
+      "Latest": "13.2.4",
+      "Desc": "抖音直播伴侣",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "ByteDance.StreamingTool"
+      },
+      "Download": "https://www.douyin.com/downloadpage"
+    },
+    {
+      "Name": "Gemini",
+      "Match": [
+        "Gemini"
+      ],
+      "Latest": "1.18.0",
+      "Desc": "Google Gemini",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Google.GeminiDesktop"
+      },
+      "Download": "https://gemini.google.com/",
+      "UpdateChannel": "客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "Gemini 桌面端使用客户端内更新。"
+    },
+    {
+      "Name": "ChatGPT",
+      "Match": [
+        "ChatGPT"
+      ],
+      "Latest": "26.1103.4239.0",
+      "Desc": "OpenAI ChatGPT",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "OpenAI.ChatGPT"
+      },
+      "Download": "https://openai.com/chatgpt/download/"
+    },
+    {
+      "Name": "Xiaomi MiMo",
+      "Match": [
+        "Xiaomi MiMo"
+      ],
+      "Latest": "26.1106.61620",
+      "Desc": "小米米墨 AI",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Xiaomi.MiMoDesktop.CN"
+      },
+      "Download": "https://mimo.mi.com/"
+    },
+    {
+      "Name": "Lertaro",
+      "Match": [
+        "Lertaro",
+        "Letaro"
+      ],
+      "MatchNameRegex": "(?i)^\\s*Ler?taro(?:\\s+v?\\d+(?:\\.\\d+)+)?\\s*$",
+      "Latest": "5.14.1",
+      "Desc": "Lertaro 本地文件搜索客户端",
+      "Download": "https://lertaro.github.io/",
+      "AllowLocalAhead": true,
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://api.github.com/repos/Lertaro/Lertaro/releases/latest",
+        "Fields": ["tag_name"]
+      },
+      "Installer": {
+        "Kind": "GitHubReleaseInstaller",
+        "Files": {"x64": "Lertaro-Setup.exe", "arm64": "Lertaro-Setup-arm64.exe"},
+        "VerifyRegistryKey": "{D37D0B75-B5E3-40D9-92EE-429C7D4D7F2A}_is1",
+        "MatchExeArchitecture": "Lertaro.App.exe",
+        "Type": "inno",
+        "Args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
+      }
+    },
+    {
+      "Name": "DeepSeek Harness",
+      "Match": [
+        "DeepSeek Harness"
+      ],
+      "Latest": "0.2.2-rc.1",
+      "Desc": "DeepSeek 客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://download.deepseek.com/dsh-desk/feeds/win-x64/nightly.yml",
+        "Regex": "(?m)^version:\\s*[\"']?v?(\\d[0-9A-Za-z.+-]*)"
+      },
+      "Download": "https://www.deepseek.com/",
+      "AllowLocalAhead": true
+    },
+    {
+      "Name": "TRAE CN",
+      "Match": [
+        "TRAE CN"
+      ],
+      "MatchNameRegex": "(?i)^TRAE CN(?: \\((?:User|System)\\))?$",
+      "Latest": "",
+      "Desc": "字节 TRAE CN",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://docs.trae.cn/ide_changelog",
+        "Regex": "TRAE\\s+v(?:\\d+\\.\\d+\\.\\d+\\s*[～~]\\s*)?(\\d+\\.\\d+\\.\\d+)\\s+版本正式发布",
+        "TakeMax": true
+      },
+      "WingetId": "ByteDance.Trae.CN",
+      "AllowLocalAhead": true,
+      "Download": "https://www.trae.cn/",
+      "UpdateChannel": "客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "TRAE 使用客户端内更新；不混用 VSCode 引擎版本。"
+    },
+    {
+      "Name": "WorkBuddy",
+      "Match": [
+        "WorkBuddy"
+      ],
+      "MatchNameRegex": "(?i)^WorkBuddy(?: \\d+(?:\\.\\d+){2,3})?$",
+      "Latest": "",
+      "Desc": "腾讯 WorkBuddy",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.workbuddy.cn/docs/workbuddy/Changelog",
+        "Regex": "(?i)<h2\\b[^>]*>\\s*v?(\\d+(?:\\.\\d+){2,3})\\s+版本发布",
+        "TakeMax": true
+      },
+      "WingetId": "Tencent.WorkBuddy",
+      "AllowLocalAhead": true,
+      "Download": "https://www.workbuddy.cn/",
+      "UpdateChannel": "客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "官网日志含灰度发布，更新由客户端判定当前账号是否可用。"
+    },
+    {
+      "Name": "UU远程",
+      "Match": [
+        "UU远程",
+        "UURemote",
+        "UU Remote"
+      ],
+      "MatchNameRegex": "(?i)^\\s*(?:UU\\s*远程|UU\\s*Remote)(?:\\s+v?\\d+(?:\\.\\d+)*)?\\s*$",
+      "Latest": "4.46.0.4716",
+      "Desc": "网易 UU 远程",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://api.nrd.nie.163.com/api/v1/release/dl/1?channel=gwqd",
+        "Regex": "(?i)^https://[a-z0-9]+\\.gdl\\.netease\\.com/UURemote_Setup_(\\d+(?:\\.\\d+){3})_[^/?#]+\\.exe(?:\\?[^#\\s]+)?$",
+        "HeadRedirect": true
+      },
+      "Download": "https://uuyc.163.com/",
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "只有官网完整版本与 WinGet 一致时自动升级，否则保留客户端更新。",
+      "WingetId": "NetEase.UURemote",
+      "AllowCatalogUpgrade": true
+    },
+    {
+      "Name": "完美世界竞技平台",
+      "Match": [
+        "完美世界竞技平台"
+      ],
+      "Latest": "1.0.26101512",
+      "Desc": "完美世界竞技平台",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://client.wmpvp.com/download/latest.yml",
+        "Regex": "(?m)^version:\\s*[\"']?v?(\\d[0-9A-Za-z.+-]*)"
+      },
+      "Download": "https://pvp.wanmei.com/",
+      "Installer": {"Kind":"ElectronFeed","File":"perfectworldarena_win32_v{version}_2.exe","Base":"https://client.wmpvp.com/download/","Arch":"AMD64"}
+    },
+    {
+      "Name": "MCHOSE HUB",
+      "Match": [
+        "MCHOSE HUB",
+        "M HUB",
+        "迈从 HUB"
+      ],
+      "Latest": "1.0.0",
+      "Desc": "迈从外设桌面客户端",
+      "Api": {
+        "Kind": "VerifiedPackageRelease",
+        "Url": "https://cdn.mchose.com.cn/MCHOSE_HUB_installer.zip",
+        "ETag": "64E1238B7A2B0356FC7708BDB77373D7-63",
+        "Length": 160910506,
+        "Version": "2.0.0"
+      },
+      "VerifiedLocalRelease": {
+        "RegistryKey": "5ad0d43b-ed6f-5476-88e8-78111c6ef75f",
+        "Version": "2.0.0",
+        "Files": [
+          { "Path": "MCHOSE HUB.exe", "Sha256": "45D380F2BE5C05A2BA6575C4075C4807CBE02D9920C2EBD06A0B477BD5295710" },
+          { "Path": "resources\\app.asar", "Sha256": "3E4AE2867F667A5C458C0CA32372898E035698C0A2184C13869D5766BF74A823" }
+        ]
+      },
+      "Download": "https://www.mchose.store/pages/mchose-hub",
+      "ReferenceOnly": true,
+      "ManualOnly": true,
+      "ManualNote": "官网安装包的发布说明为 2.0.0，安装器和注册表仍写 1.0.0。等待可回验的客户端版本标识。"
+    },
+    {
+      "Name": "Steam",
+      "Match": [
+        "Steam"
+      ],
+      "MatchNameRegex": "(?i)^Steam$",
+      "Latest": "",
+      "Desc": "Steam 游戏平台",
+      "WingetId": "Valve.Steam",
+      "Download": "https://store.steampowered.com/about/",
+      "UpdateChannel": "Steam 客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "Steam 客户端通过 Valve 发布清单核对，游戏按 Steam 库中的分支与下载队列更新。"
+    },
+    {
+      "Name": "FlyClash",
+      "Match": [
+        "FlyClash"
+      ],
+      "Latest": "0.3.4",
+      "Desc": "FlyClash 客户端",
+      "MatchNameRegex": "(?i)^\\s*FlyClash(?:\\s+v?\\d+(?:\\.\\d+)*)?\\s*$",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "GtxFury.FlyClash"
+      },
+      "Download": "https://github.com/Devi766/Diodos/releases",
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "FlyClash 原发布页已迁至 Diodos。请在原客户端或发布页确认迁移。"
+    },
+    {
+      "Name": "Microsoft OneDrive",
+      "Match": [
+        "Microsoft OneDrive",
+        "OneDrive"
+      ],
+      "Latest": "26.183.0920.0005",
+      "Desc": "微软 OneDrive 同步客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://learn.microsoft.com/en-us/sharepoint/sync-release-notes",
+        "Regex": "(?is)<td\\b[^>]*>\\s*<a\\b[^>]*>\\s*Production\\s*</a>\\s*</td>\\s*<td\\b[^>]*>\\s*(\\d+\\.\\d+\\.\\d+\\.\\d+)"
+      },
+      "Download": "https://www.microsoft.com/microsoft-365/onedrive/download",
+      "WingetId": "Microsoft.OneDrive",
+      "AllowLocalAhead": true
+    },
+    {
+      "Name": "Windows Terminal",
+      "Match": [
+        "Windows Terminal"
+      ],
+      "Latest": "1.25.2733.0",
+      "Desc": "微软终端",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Microsoft.WindowsTerminal"
+      }
+    },
+    {
+      "Name": "Microsoft Outlook",
+      "Match": [
+        "Microsoft Outlook"
+      ],
+      "Latest": "1.2026.812.100",
+      "Desc": "新版 Outlook 客户端",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Microsoft.Outlook"
+      }
+    },
+    {
+      "Name": "雷电模拟器",
+      "Match": [
+        "雷电模拟器",
+        "LDPlayer"
+      ],
+      "Latest": "9.1.93.1",
+      "Desc": "雷电模拟器（Microsoft Store 官方包；目录版本可能滞后于官网版）",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "XPDL1X0TZW4WDC"
+      },
+      "Download": "https://www.ldmnq.com/"
+    },
+    {
+      "Name": "MuMu模拟器",
+      "Match": [
+        "MuMu模拟器"
+      ],
+      "Latest": "6.8.2.0",
+      "Desc": "MuMu 模拟器主程序；MuMuNxVbox 是 VirtualBox 组件，版本体系不同，不并入匹配",
+      "Download": "https://mumu.163.com/",
+      "UpdateChannel": "客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "MuMu 模拟器由启动器检查并更新。"
+    },
+    {
+      "Name": "大饼AI变声",
+      "Match": [
+        "大饼AI变声"
+      ],
+      "Latest": "v2.5.15",
+      "Desc": "大饼 AI 变声",
+      "Download": "https://www.dubbing.tech/",
+      "UpdateChannel": "软件内更新",
+      "ManualOnly": true,
+      "ManualNote": "大饼 AI 变声使用客户端内更新。"
+    },
+    {
+      "Name": "安卓去广告",
+      "Match": [
+        "安卓去广告"
+      ],
+      "Latest": "0.3.2",
+      "Desc": "安卓去广告工具（基线版本，待接入在线版本源）"
+    },
+    {
+      "Name": "图吧工具箱",
+      "Match": [
+        "图吧工具箱"
+      ],
+      "Latest": "2026.01.1",
+      "Desc": "图吧工具箱（基线版本，待接入在线版本源）"
+    },
+    {
+      "Name": "无畏契约",
+      "Match": [
+        "无畏契约",
+        "VALORANT"
+      ],
+      "Latest": "2.17.4.510",
+      "Desc": "VALORANT / 无畏契约",
+      "Download": "https://valorant.riotgames.com/",
+      "UpdateChannel": "Riot 客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "游戏本体和反作弊由 Riot Client 更新。"
+    },
+    {
+      "Name": "OCS Desktop",
+      "Match": [
+        "OCS Desktop"
+      ],
+      "Latest": "2.9.24",
+      "Desc": "OCS Desktop",
+      "Api": {"Kind":"Regex","Url":"https://github.com/ocsjs/ocs-desktop/releases/latest/download/latest.yml","Regex":"(?m)^version: (\\d+(?:\\.\\d+)+)"},
+      "Installer": {"Kind":"ElectronFeed","File":"ocs-{version}-setup-win-x64.exe","Base":"https://github.com/ocsjs/ocs-desktop/releases/download/v{version}/","Arch":"AMD64","ReviewedRelease":{"Version":"3.13.0","Sha256":"70BE666688A29E02B140D189E2FB6FB792104D19371B94979A339112385E57E4"}}
+    },
+    {
+      "Name": "RelyVPN",
+      "Match": [
+        "RelyVPN"
+      ],
+      "Latest": "5.2.5+1324",
+      "Desc": "RelyVPN",
+      "Download": "https://relyvpn.com/",
+      "UpdateChannel": "客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "RelyVPN 使用客户端内更新。"
+    },
+    {
+      "Name": "Legion Zone",
+      "Match": [
+        "Legion Zone"
+      ],
+      "Latest": "2.0.30.11033",
+      "Desc": "联想 Legion Zone",
+      "Download": "https://www.lenovo.com.cn/lenovo/wsi/station/index.html",
+      "UpdateChannel": "Lenovo 客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "Legion Zone 由联想客户端和 Lenovo Vantage/驱动服务更新。"
+    },
+    {
+      "Name": "Grok",
+      "Match": [
+        "Grok"
+      ],
+      "Latest": "1.0",
+      "Desc": "Grok 网页安装条目",
+      "Download": "https://grok.com/",
+      "UpdateChannel": "随浏览器网页版更新",
+      "ManualOnly": true,
+      "ManualNote": "本机条目是网页应用入口，版本号 1.0 不代表桌面客户端。"
+    },
+    {
+      "Name": "NVIDIA App",
+      "Match": [
+        "NVIDIA App"
+      ],
+      "Latest": "11.0.9.585",
+      "Desc": "NVIDIA App 桌面客户端",
+      "Standalone": true,
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.nvidia.com/en-us/software/nvidia-app/release-highlights/",
+        "Regex": "(?i)What(?:&#39;|&apos;|['’])s new in NVIDIA App (\\d+(?:\\.\\d+){3})",
+        "TakeMax": true
+      },
+      "Download": "https://www.nvidia.com/en-us/software/nvidia-app/",
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "NVIDIA App 可在客户端内更新。显卡驱动由原渠道单独维护。"
+    },
+    {
+      "Name": "AStudio",
+      "Match": [
+        "AStudio"
+      ],
+      "Latest": "3.5.5",
+      "Desc": "AStudio（基线版本，待接入在线版本源）"
+    },
+    {
+      "Name": "ATK HUB",
+      "Match": [
+        "ATK HUB"
+      ],
+      "Latest": "3.2.32",
+      "Desc": "ATK HUB 外设管理软件",
+      "Download": "https://desktop.atk.store/",
+      "Api": {"Kind":"JsonField","Url":"https://api.vxe.com/v1/device/update/win32/version","Fields":["data","version"]},
+      "Installer": {
+        "Kind": "PublisherJsonInstaller",
+        "UrlTemplate": "https://bpcdn.atkgear.com/device/update-v3/win32/atk-hub-{version}.exe",
+        "Arch": "AMD64",
+        "SignerName": "Shenzhen Yiyi Zhita Technology Co., Ltd.",
+          "ReviewedRelease": {"Version": "3.2.36", "Sha256": "162EF9A370A9BE870216861A02DDFBF586AC5290E19D6A43FED25D40BC350ECA"},
+        "Type": "nullsoft",
+        "Args": "--updated /S",
+        "PreserveElectronLocation": true
+      }
+    },
+    {
+      "Name": "Elephant Network",
+      "Match": [
+        "Elephant Network"
+      ],
+      "Latest": "2.0.6+20006",
+      "Desc": "Elephant Network（基线版本，待接入在线版本源）"
+    },
+    {
+      "Name": "夸克",
+      "Match": [
+        "夸克"
+      ],
+      "Latest": "7.4.5.1027",
+      "Desc": "夸克浏览器（winget 官方目录；精确名匹配，不与夸克网盘混淆）",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Alibaba.Quark"
+      },
+      "Download": "https://www.quark.cn/"
+    },
+    {
+      "Name": "Autodesk Access",
+      "Match": [
+        "Autodesk Access"
+      ],
+      "Latest": "",
+      "Desc": "winget 自动覆盖: Autodesk.AutodeskAccess",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Autodesk.AutodeskAccess"
+      },
+      "Download": ""
+    },
+    {
+      "Name": "Magpie",
+      "Match": [
+        "Magpie"
+      ],
+      "Latest": "",
+      "Desc": "yetone 的 Magpie 桌面版",
+      "NativeUpdate": "Magpie",
+      "ConflictingCatalogId": "newdee.Magpie",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://usemagpie.ai/api/latest",
+        "Fields": ["version"]
+      },
+      "Download": "https://usemagpie.ai/"
+    },
+    {
+      "Name": "Qoder",
+      "Match": [
+        "Qoder"
+      ],
+      "Latest": "",
+      "Desc": "Qoder 官方更新 feed",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://download.qoder.com.cn/qoder-app/releases/latest.yml",
+        "Regex": "(?m)^version:\\s*[\"']?v?(\\d[0-9A-Za-z.+-]*)"
+      },
+      "Download": "https://qoder.com/",
+      "Installer": {"Kind":"ElectronFeed","File":"Qoder-win-x64-user.exe","Base":"https://download.qoder.com.cn/qoder-app/releases/{version}/","Arch":"AMD64"}
+    },
+    {
+      "Name": "TRAE",
+      "Match": [
+        "TRAE"
+      ],
+      "MatchNameRegex": "(?i)^TRAE(?: \\((?:User|System)\\))?$",
+      "Latest": "",
+      "Desc": "TRAE 国际版官方更新日志",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://docs.trae.ai/ide/changelog",
+        "Regex": "\"insert\":\"TRAE v(\\d+\\.\\d+\\.\\d+)\\s*\"",
+        "TakeMax": true
+      },
+      "WingetId": "ByteDance.Trae",
+      "AllowLocalAhead": true,
+      "Download": "https://www.trae.ai/",
+      "UpdateChannel": "客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "TRAE 使用客户端内更新。"
+    },
+    {
+      "Name": "WorkBuddy AI",
+      "Match": [
+        "WorkBuddy AI"
+      ],
+      "MatchNameRegex": "(?i)^WorkBuddy AI(?: \\d+(?:\\.\\d+){2,3})?$",
+      "Latest": "",
+      "Desc": "winget 自动覆盖: Tencent.WorkBuddy.Global",
+      "Api": {
+        "Kind": "Winget",
+        "Id": "Tencent.WorkBuddy.Global"
+      },
+      "Download": "https://www.workbuddy.cn/",
+      "UpdateChannel": "客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "WorkBuddy 使用客户端更新服务。"
+    },
+    {
+      "Name": "Qoder CN",
+      "Match": [
+        "Qoder CN"
+      ],
+      "Latest": "",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://static.qoder.com.cn/qoder-app/releases/latest.yml",
+        "Regex": "(?m)^version:\\s*[\"']?v?(\\d[0-9A-Za-z.+-]*)"
+      },
+      "Download": "https://qoder.com/",
+      "Desc": "中文版本单独查询，避免与国际版混用版本号",
+      "Installer": {"Kind":"ElectronFeed","File":"Qoder-CN-win-x64-user.exe","Base":"https://static.qoder.com.cn/qoder-app/releases/{version}/","Arch":"AMD64"}
+    },
+    {
+      "Name": "Neat Download Manager",
+      "Match": [
+        "Neat Download Manager",
+        "NeatDownloadManager"
+      ],
+      "Latest": "",
+      "Download": "https://www.neatdownloadmanager.com/",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.neatdownloadmanager.com/index.php/en/",
+        "Regex": "(?is)setup(?:\\s|&nbsp;|&#160;|<[^>]+>)+file(?:(?!dmg).){0,180}?\\(\\s*ver\\s+(\\d+(?:\\.\\d+)+)\\s*\\)"
+      }
+    },
+    {
+      "Name": "Antigravity",
+      "Match": [
+        "Antigravity"
+      ],
+      "Latest": "",
+      "Download": "https://antigravity.google/download",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://antigravity.google/download",
+        "Regex": "https://storage\\.googleapis\\.com/antigravity-public/antigravity-hub/(\\d+\\.\\d+\\.\\d+)-\\d+/windows-x64/Antigravity-x64\\.exe"
+      },
+      "WingetId": "Google.Antigravity",
+      "Installer": {
+        "LinkPage": "https://antigravity.google/download",
+        "LinkRegex": "(https://storage\\.googleapis\\.com/antigravity-public/antigravity-hub/{version}-\\d+/windows-(?:x64|arm)/Antigravity-{arch}\\.exe)(?=[\"'\\s<])",
+        "Type": "nullsoft",
+        "Args": "/S",
+        "MatchExeArchitecture": "Antigravity.exe",
+        "Architectures": ["x64", "arm64"],
+        "VerifyRegistryKey": "121a0be4-63bd-531e-acf8-fc3924c7e984",
+        "VerifyRegisteredExecutable": true,
+        "SignerName": "Google LLC"
+      }
+    },
+    {
+      "Name": "Pavise Auto",
+      "Match": [
+        "Pavise Auto"
+      ],
+      "Latest": "3.3.1.6",
+      "Desc": "Pavise Auto 原厂更新接口",
+      "NativeUpdate": "Pavise",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://pavise.club/version.json",
+        "Fields": ["version"]
+      },
+      "Download": "https://github.com/dulaiduwang003/Pavise-Game/releases/latest",
+      "UpdateChannel": "客户端内更新",
+      "ManualNote": "由 UpdateScan 触发 Pavise 原厂更新器。"
+    },
+    {
+      "Name": "Counter-Strike 2",
+      "Match": [
+        "Counter-Strike 2"
+      ],
+      "Latest": "",
+      "Desc": "Steam App 730",
+      "Download": "https://store.steampowered.com/app/730/",
+      "UpdateChannel": "Steam 客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "Counter-Strike 2 由 Steam 客户端更新。"
+    },
+    {
+      "Name": "Wallpaper Engine",
+      "Match": [
+        "Wallpaper Engine"
+      ],
+      "Latest": "2.7.0.3",
+      "Desc": "Steam App 431960",
+      "Download": "https://store.steampowered.com/app/431960/Wallpaper_Engine/",
+      "UpdateChannel": "Steam 客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "Wallpaper Engine 由 Steam 客户端更新。"
+    },
+    {
+      "Name": "Riot Client",
+      "Match": [
+        "Riot Client"
+      ],
+      "Latest": "134.0.2.4652",
+      "Desc": "Riot Games 启动器",
+      "Download": "https://www.riotgames.com/",
+      "UpdateChannel": "Riot 客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "Riot Client 使用官方启动器更新。"
+    },
+    {
+      "Name": "Riot Vanguard",
+      "Match": [
+        "Riot Vanguard"
+      ],
+      "Latest": "1.18.2-25+20260501.225940",
+      "Desc": "Riot 反作弊客户端",
+      "Download": "https://support-valorant.riotgames.com/hc/en-us/articles/360044652714-How-to-Update-and-Run-Riot-Vanguard",
+      "UpdateChannel": "Riot 客户端内更新",
+      "ManualOnly": true,
+      "ManualNote": "Riot Vanguard 随 Riot Client 和游戏启动器更新。"
+    },
+    {
+      "Name": "Windows Application Compatibility Fix Database",
+      "Match": [
+        "Microsoft Windows Application Compatibility Fix Database"
+      ],
+      "Latest": "",
+      "Desc": "Windows 应用兼容性修复数据库",
+      "Download": "https://support.microsoft.com/windows",
+      "UpdateChannel": "Windows 系统组件",
+      "ManualOnly": true,
+      "ManualNote": "由 Windows Update 和系统补丁维护。"
+    },
+    {
+      "Name": "Microsoft PowerToys",
+      "Match": [
+        "PowerToys"
+      ],
+      "Latest": "",
+      "Desc": "Windows 效率工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/microsoft/PowerToys/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/microsoft/PowerToys/releases/latest"
+    },
+    {
+      "Name": "Rufus",
+      "Match": [
+        "Rufus"
+      ],
+      "Latest": "",
+      "Desc": "USB 启动盘工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/pbatard/rufus/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/pbatard/rufus/releases/latest"
+    },
+    {
+      "Name": "SumatraPDF",
+      "Match": [
+        "SumatraPDF",
+        "Sumatra PDF"
+      ],
+      "Latest": "",
+      "Desc": "PDF 阅读器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/sumatrapdfreader/sumatrapdf/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)(?:rel)?\""
+      },
+      "Download": "https://github.com/sumatrapdfreader/sumatrapdf/releases/latest"
+    },
+    {
+      "Name": "ShareX",
+      "Match": [
+        "ShareX"
+      ],
+      "Latest": "",
+      "Desc": "截图工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/ShareX/ShareX/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/ShareX/ShareX/releases/latest"
+    },
+    {
+      "Name": "HandBrake",
+      "Match": [
+        "HandBrake"
+      ],
+      "Latest": "",
+      "Desc": "视频转码",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/HandBrake/HandBrake/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/HandBrake/HandBrake/releases/latest"
+    },
+    {
+      "Name": "Audacity",
+      "Match": [
+        "Audacity"
+      ],
+      "Latest": "",
+      "Desc": "音频编辑",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/audacity/audacity/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/Audacity-(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/audacity/audacity/releases/latest"
+    },
+    {
+      "Name": "Jellyfin Media Player",
+      "Match": [
+        "Jellyfin Media Player"
+      ],
+      "Latest": "",
+      "Desc": "媒体客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/jellyfin/jellyfin-media-player/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/jellyfin/jellyfin-media-player/releases/latest"
+    },
+    {
+      "Name": "LosslessCut",
+      "Match": [
+        "LosslessCut"
+      ],
+      "Latest": "",
+      "Desc": "无损视频剪切",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/mifi/lossless-cut/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/mifi/lossless-cut/releases/latest"
+    },
+    {
+      "Name": "MPC-HC",
+      "Match": [
+        "MPC-HC"
+      ],
+      "Latest": "",
+      "Desc": "媒体播放器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/clsid2/mpc-hc/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/clsid2/mpc-hc/releases/latest"
+    },
+    {
+      "Name": "Obsidian",
+      "Match": [
+        "Obsidian"
+      ],
+      "Latest": "",
+      "Desc": "本地笔记",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/obsidianmd/obsidian-releases/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/obsidianmd/obsidian-releases/releases/latest"
+    },
+    {
+      "Name": "Clink",
+      "Match": [
+        "Clink"
+      ],
+      "Latest": "",
+      "Desc": "命令行增强",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/chrisant996/clink/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/chrisant996/clink/releases/latest"
+    },
+    {
+      "Name": "draw.io Desktop",
+      "Match": [
+        "draw.io",
+        "diagrams.net Desktop"
+      ],
+      "Latest": "",
+      "Desc": "流程图工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/jgraph/drawio-desktop/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/jgraph/drawio-desktop/releases/latest"
+    },
+    {
+      "Name": "qBittorrent",
+      "Match": [
+        "qBittorrent"
+      ],
+      "Latest": "",
+      "Desc": "下载工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/qbittorrent/qBittorrent/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/release-(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/qbittorrent/qBittorrent/releases/latest"
+    },
+    {
+      "Name": "WinSCP",
+      "Match": [
+        "WinSCP"
+      ],
+      "Latest": "",
+      "Desc": "文件传输客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://winscp.net/eng/download.php",
+        "Regex": "(?i)<h1>\\s*WinSCP (\\d+(?:\\.\\d+)+) Download</h1>"
+      },
+      "Download": "https://winscp.net/eng/download.php"
+    },
+    {
+      "Name": "PuTTY",
+      "Match": [
+        "PuTTY"
+      ],
+      "Latest": "",
+      "Desc": "SSH 客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html",
+        "Regex": "(?i)putty-64bit-(\\d+(?:\\.\\d+)+)-installer\\.msi"
+      },
+      "Download": "https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html"
+    },
+    {
+      "Name": "PowerShell 7",
+      "Match": [
+        "PowerShell 7"
+      ],
+      "Latest": "",
+      "Desc": "PowerShell 7 稳定版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/PowerShell/PowerShell/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/PowerShell/PowerShell/releases/latest",
+      "MatchNameRegex": "(?i)^(?:Microsoft\\s+)?PowerShell 7(?:\\.\\d+)*(?:[ -](?:x64|x86|arm64))?(?:\\s*\\((?:x64|x86|arm64)\\))?$"
+    },
+    {
+      "Name": "scrcpy",
+      "Match": [
+        "scrcpy"
+      ],
+      "Latest": "",
+      "Desc": "Android 屏幕投放",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/Genymobile/scrcpy/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/Genymobile/scrcpy/releases/latest"
+    },
+    {
+      "Name": "rclone",
+      "Match": [
+        "rclone"
+      ],
+      "Latest": "",
+      "Desc": "云存储同步",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/rclone/rclone/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/rclone/rclone/releases/latest"
+    },
+    {
+      "Name": "Neovim",
+      "Match": [
+        "Neovim"
+      ],
+      "Latest": "",
+      "Desc": "终端编辑器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/neovim/neovim/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/neovim/neovim/releases/latest"
+    },
+    {
+      "Name": "Syncthing",
+      "Match": [
+        "Syncthing"
+      ],
+      "Latest": "",
+      "Desc": "文件同步",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/syncthing/syncthing/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/syncthing/syncthing/releases/latest"
+    },
+    {
+      "Name": "RustDesk",
+      "Match": [
+        "RustDesk"
+      ],
+      "Latest": "",
+      "Desc": "远程桌面",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/rustdesk/rustdesk/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/rustdesk/rustdesk/releases/latest"
+    },
+    {
+      "Name": "Logseq",
+      "Match": [
+        "Logseq"
+      ],
+      "Latest": "",
+      "Desc": "知识笔记",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/logseq/logseq/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/logseq/logseq/releases/latest"
+    },
+    {
+      "Name": "LocalSend",
+      "Match": [
+        "LocalSend"
+      ],
+      "Latest": "",
+      "Desc": "局域网文件传输",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/localsend/localsend/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/localsend/localsend/releases/latest"
+    },
+    {
+      "Name": "balenaEtcher",
+      "Match": [
+        "balenaEtcher"
+      ],
+      "Latest": "",
+      "Desc": "镜像写盘",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/balena-io/etcher/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/balena-io/etcher/releases/latest"
+    },
+    {
+      "Name": "Ventoy",
+      "Match": [
+        "Ventoy"
+      ],
+      "Latest": "",
+      "Desc": "多系统启动盘",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/ventoy/Ventoy/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/ventoy/Ventoy/releases/latest"
+    },
+    {
+      "Name": "Flow Launcher",
+      "Match": [
+        "Flow Launcher"
+      ],
+      "Latest": "",
+      "Desc": "桌面启动器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/Flow-Launcher/Flow.Launcher/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/Flow-Launcher/Flow.Launcher/releases/latest"
+    },
+    {
+      "Name": "Sandboxie-Plus",
+      "Match": [
+        "Sandboxie-Plus",
+        "Sandboxie Plus"
+      ],
+      "Latest": "",
+      "Desc": "应用隔离工具 Plus 版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/Sandboxie-Plus/Sandboxie/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/Sandboxie-Plus/Sandboxie/releases/latest"
+    },
+    {
+      "Name": "DocFX",
+      "Match": [
+        "DocFX"
+      ],
+      "Latest": "",
+      "Desc": "文档生成",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/dotnet/docfx/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/dotnet/docfx/releases/latest"
+    },
+    {
+      "Name": "Visual Studio Code",
+      "Match": [
+        "Visual Studio Code"
+      ],
+      "MatchNameRegex": "(?i)^(?:Microsoft\\s+)?Visual Studio Code(?:\\s+\\d+(?:\\.\\d+)+)?(?:\\s*\\((?:User|System|x64|arm64)\\))?$",
+      "Latest": "",
+      "Desc": "VS Code 稳定版",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://update.code.visualstudio.com/api/update/win32-x64/stable/latest",
+        "Fields": [
+          "productVersion"
+        ]
+      },
+      "Download": "https://code.visualstudio.com/download"
+    },
+    {
+      "Name": "GIMP",
+      "Match": [
+        "GIMP"
+      ],
+      "Latest": "",
+      "Desc": "图像编辑",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.gimp.org/downloads/",
+        "Regex": "(?i)download\\.gimp\\.org/gimp/v[\\d.]+/windows/gimp-(\\d+(?:\\.\\d+)+)-setup(?:-\\d+)?\\.exe"
+      },
+      "Download": "https://www.gimp.org/downloads/"
+    },
+    {
+      "Name": "Krita",
+      "Match": [
+        "Krita"
+      ],
+      "Latest": "",
+      "Desc": "数字绘画",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://krita.org/en/download/",
+        "Regex": "(?i)krita-x64-(\\d+(?:\\.\\d+)+)-setup\\.exe"
+      },
+      "Download": "https://krita.org/en/download/"
+    },
+    {
+      "Name": "LibreOffice",
+      "Match": [
+        "LibreOffice"
+      ],
+      "Latest": "",
+      "Desc": "桌面办公套件",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.libreoffice.org/download/download-libreoffice/",
+        "Regex": "(?i)LibreOffice_(\\d+(?:\\.\\d+)+)_Win_x86-64\\.msi",
+        "TakeMax": true
+      },
+      "Download": "https://www.libreoffice.org/download/download-libreoffice/"
+    },
+    {
+      "Name": "Wireshark",
+      "Match": [
+        "Wireshark"
+      ],
+      "Latest": "",
+      "Desc": "网络抓包分析",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.wireshark.org/download.html",
+        "Regex": "(?i)Wireshark-(\\d+(?:\\.\\d+)+)-x64\\.exe",
+        "TakeMax": true
+      },
+      "Download": "https://www.wireshark.org/download.html"
+    },
+    {
+      "Name": "CrystalDiskInfo",
+      "Match": [
+        "CrystalDiskInfo"
+      ],
+      "Latest": "",
+      "Desc": "磁盘健康检测",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://crystalmark.info/en/software/crystaldiskinfo/",
+        "Regex": "\\bCrystalDiskInfo\\s+(\\d+(?:\\.\\d+){2})\\b"
+      },
+      "Download": "https://crystalmark.info/en/software/crystaldiskinfo/"
+    },
+    {
+      "Name": "CrystalDiskMark",
+      "Match": [
+        "CrystalDiskMark"
+      ],
+      "Latest": "",
+      "Desc": "磁盘性能测试",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://crystalmark.info/en/software/crystaldiskmark/",
+        "Regex": "\\bCrystalDiskMark\\s+(\\d+(?:\\.\\d+){2})\\b"
+      },
+      "Download": "https://crystalmark.info/en/software/crystaldiskmark/"
+    },
+    {
+      "Name": "Brave",
+      "Match": [
+        "Brave"
+      ],
+      "MatchNameRegex": "(?i)^(?:Brave|Brave Browser)(?:\\s+\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "Brave 浏览器稳定版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/brave/brave-browser/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/brave/brave-browser/releases/latest"
+    },
+    {
+      "Name": "Paint.NET",
+      "Match": [
+        "paint.net"
+      ],
+      "Latest": "",
+      "Desc": "图像编辑",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/paintdotnet/release/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/paintdotnet/release/releases/latest"
+    },
+    {
+      "Name": "Joplin",
+      "Match": [
+        "Joplin"
+      ],
+      "Latest": "",
+      "Desc": "笔记与同步",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/laurent22/joplin/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/laurent22/joplin/releases/latest"
+    },
+    {
+      "Name": "FreeCAD",
+      "Match": [
+        "FreeCAD"
+      ],
+      "Latest": "",
+      "Desc": "开源三维建模",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/FreeCAD/FreeCAD/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/FreeCAD/FreeCAD/releases/latest"
+    },
+    {
+      "Name": "WinMerge",
+      "Match": [
+        "WinMerge"
+      ],
+      "Latest": "",
+      "Desc": "文件差异比较",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/WinMerge/winmerge/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/WinMerge/winmerge/releases/latest"
+    },
+    {
+      "Name": "Git Extensions",
+      "Match": [
+        "Git Extensions"
+      ],
+      "Latest": "",
+      "Desc": "Git 图形客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/gitextensions/gitextensions/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/gitextensions/gitextensions/releases/latest"
+    },
+    {
+      "Name": "DBeaver Community",
+      "Match": [
+        "DBeaver",
+        "DBeaver Community"
+      ],
+      "MatchNameRegex": "(?i)^DBeaver(?:\\s+(?:Community(?:\\s+Edition)?|CE))?(?:\\s+\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "数据库管理社区版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/dbeaver/dbeaver/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/dbeaver/dbeaver/releases/latest"
+    },
+    {
+      "Name": "Glow",
+      "Match": [
+        "Glow"
+      ],
+      "MatchNameRegex": "(?i)^Glow(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "终端 Markdown 阅读器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/charmbracelet/glow/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/charmbracelet/glow/releases/latest"
+    },
+    {
+      "Name": "fzf",
+      "Match": [
+        "fzf"
+      ],
+      "Latest": "",
+      "Desc": "终端模糊搜索",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/junegunn/fzf/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/junegunn/fzf/releases/latest"
+    },
+    {
+      "Name": "bat",
+      "Match": [
+        "bat"
+      ],
+      "MatchNameRegex": "(?i)^bat(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "终端文件查看",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/sharkdp/bat/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/sharkdp/bat/releases/latest"
+    },
+    {
+      "Name": "fd",
+      "Match": [
+        "fd"
+      ],
+      "MatchNameRegex": "(?i)^fd(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "终端文件搜索",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/sharkdp/fd/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/sharkdp/fd/releases/latest"
+    },
+    {
+      "Name": "ripgrep",
+      "Match": [
+        "ripgrep"
+      ],
+      "Latest": "",
+      "Desc": "文本搜索",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/BurntSushi/ripgrep/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/BurntSushi/ripgrep/releases/latest"
+    },
+    {
+      "Name": "Terraform",
+      "Match": [
+        "Terraform"
+      ],
+      "Latest": "",
+      "Desc": "基础设施声明工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/hashicorp/terraform/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/hashicorp/terraform/releases/latest"
+    },
+    {
+      "Name": "VSCodium",
+      "Match": [
+        "VSCodium"
+      ],
+      "MatchNameRegex": "(?i)^VSCodium(?:\\s+\\d+(?:\\.\\d+)+)?(?:\\s*\\((?:User|System|x64|arm64)\\))?$",
+      "Latest": "",
+      "Desc": "VSCodium 稳定版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/VSCodium/vscodium/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/VSCodium/vscodium/releases/latest"
+    },
+    {
+      "Name": "Inkscape",
+      "Match": [
+        "Inkscape"
+      ],
+      "Latest": "",
+      "Desc": "矢量绘图",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://inkscape.org/release/",
+        "Regex": "(?i)<title>\\s*(?:Download\\s+)?Inkscape (\\d+(?:\\.\\d+)+)(?:\\s*-\\s*Windows[^<|]*)?\\s*\\|\\s*Inkscape\\s*</title>"
+      },
+      "Download": "https://inkscape.org/release/"
+    },
+    {
+      "Name": "Vivaldi",
+      "Match": [
+        "Vivaldi"
+      ],
+      "MatchNameRegex": "(?i)^Vivaldi(?:\\s+\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "Vivaldi 浏览器稳定版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://vivaldi.com/download/",
+        "Regex": "(?i)Vivaldi\\.(\\d+(?:\\.\\d+){3})\\.x64\\.exe",
+        "TakeMax": true
+      },
+      "Download": "https://vivaldi.com/download/"
+    },
+    {
+      "Name": "TortoiseGit",
+      "Match": [
+        "TortoiseGit"
+      ],
+      "Latest": "",
+      "Desc": "Windows Git 扩展",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://tortoisegit.org/download/",
+        "Regex": "(?i)TortoiseGit-(\\d+(?:\\.\\d+){2,3})-64bit\\.msi"
+      },
+      "Download": "https://tortoisegit.org/download/"
+    },
+    {
+      "Name": "Opera",
+      "Match": [
+        "Opera"
+      ],
+      "MatchNameRegex": "(?i)^Opera(?:\\s+(?:Stable|One))?(?:\\s+\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "Opera 浏览器稳定版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://get.geo.opera.com/pub/opera/desktop/",
+        "Regex": "href=\"(\\d+(?:\\.\\d+){3})/\"",
+        "TakeMax": true
+      },
+      "Download": "https://www.opera.com/download"
+    },
+    {
+      "Name": "Zotero",
+      "Match": [
+        "Zotero"
+      ],
+      "MatchNameRegex": "(?i)^Zotero(?:\\s+\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "文献管理软件",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.zotero.org/download/client/dl?channel=release&platform=win-x64",
+        "Regex": "(?i)^https://download\\.zotero\\.org/client/release/(\\d+(?:\\.\\d+)+)/Zotero-\\1_x64_setup\\.exe$",
+        "HeadRedirect": true
+      },
+      "Download": "https://www.zotero.org/download/"
+    },
+    {
+      "Name": "Autoruns",
+      "Match": [
+        "Autoruns",
+        "Sysinternals Autoruns"
+      ],
+      "Latest": "",
+      "Desc": "查看启动项",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns",
+        "Regex": "(?i)<h1[^>]*>\\s*Autoruns\\s+v(\\d+(?:\\.\\d+)+)\\b"
+      },
+      "Download": "https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns"
+    },
+    {
+      "Name": "Process Explorer",
+      "Match": [
+        "Process Explorer",
+        "procexp"
+      ],
+      "Latest": "",
+      "Desc": "进程详情",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer",
+        "Regex": "(?i)<h1[^>]*>\\s*Process Explorer\\s+v(\\d+(?:\\.\\d+)+)\\b"
+      },
+      "Download": "https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer"
+    },
+    {
+      "Name": "Process Monitor",
+      "Match": [
+        "Process Monitor",
+        "procmon"
+      ],
+      "Latest": "",
+      "Desc": "系统事件观察",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://learn.microsoft.com/en-us/sysinternals/downloads/procmon",
+        "Regex": "(?i)<h1[^>]*>\\s*Process Monitor\\s+v(\\d+(?:\\.\\d+)+)\\b"
+      },
+      "Download": "https://learn.microsoft.com/en-us/sysinternals/downloads/procmon"
+    },
+    {
+      "Name": "TCPView",
+      "Match": [
+        "TCPView",
+        "Sysinternals TCPView"
+      ],
+      "Latest": "",
+      "Desc": "连接状态查看",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://learn.microsoft.com/en-us/sysinternals/downloads/tcpview",
+        "Regex": "(?i)<h1[^>]*>\\s*TCPView\\s+v(\\d+(?:\\.\\d+)+)\\b"
+      },
+      "Download": "https://learn.microsoft.com/en-us/sysinternals/downloads/tcpview"
+    },
+    {
+      "Name": "ZoomIt",
+      "Match": [
+        "ZoomIt",
+        "Sysinternals ZoomIt"
+      ],
+      "Latest": "",
+      "Desc": "屏幕放大标注",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://learn.microsoft.com/en-us/sysinternals/downloads/zoomit",
+        "Regex": "(?i)<h1[^>]*>\\s*ZoomIt\\s+v(\\d+(?:\\.\\d+)+)\\b"
+      },
+      "Download": "https://learn.microsoft.com/en-us/sysinternals/downloads/zoomit"
+    },
+    {
+      "Name": "RAMMap",
+      "Match": [
+        "RAMMap",
+        "Sysinternals RAMMap"
+      ],
+      "Latest": "",
+      "Desc": "内存分布查看",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://learn.microsoft.com/en-us/sysinternals/downloads/rammap",
+        "Regex": "(?i)<h1[^>]*>\\s*RAMMap\\s+v(\\d+(?:\\.\\d+)+)\\b"
+      },
+      "Download": "https://learn.microsoft.com/en-us/sysinternals/downloads/rammap"
+    },
+    {
+      "Name": "calibre",
+      "Match": [
+        "calibre"
+      ],
+      "Latest": "",
+      "Desc": "电子书管理",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/kovidgoyal/calibre/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/kovidgoyal/calibre/releases/latest"
+    },
+    {
+      "Name": "OpenShot",
+      "Match": [
+        "OpenShot Video Editor",
+        "OpenShot"
+      ],
+      "Latest": "",
+      "Desc": "视频剪辑",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/OpenShot/openshot-qt/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/OpenShot/openshot-qt/releases/latest"
+    },
+    {
+      "Name": "Shotcut",
+      "Match": [
+        "Shotcut"
+      ],
+      "Latest": "",
+      "Desc": "视频剪辑",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/mltframework/shotcut/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/mltframework/shotcut/releases/latest"
+    },
+    {
+      "Name": "yt-dlp",
+      "Match": [
+        "yt-dlp"
+      ],
+      "Latest": "",
+      "Desc": "命令行媒体下载",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/yt-dlp/yt-dlp/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/yt-dlp/yt-dlp/releases/latest"
+    },
+    {
+      "Name": "aria2",
+      "Match": [
+        "aria2"
+      ],
+      "Latest": "",
+      "Desc": "命令行下载",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/aria2/aria2/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/release-(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/aria2/aria2/releases/latest"
+    },
+    {
+      "Name": "EverythingToolbar",
+      "Match": [
+        "EverythingToolbar",
+        "Everything Toolbar"
+      ],
+      "Latest": "",
+      "Desc": "任务栏搜索",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/srwi/EverythingToolbar/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/srwi/EverythingToolbar/releases/latest"
+    },
+    {
+      "Name": "KeePassXC",
+      "Match": [
+        "KeePassXC"
+      ],
+      "Latest": "",
+      "Desc": "密码管理",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/keepassxreboot/keepassxc/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/keepassxreboot/keepassxc/releases/latest"
+    },
+    {
+      "Name": "GitHub Desktop",
+      "Match": [
+        "GitHub Desktop"
+      ],
+      "Latest": "",
+      "Desc": "GitHub 图形客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/desktop/desktop/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/release-(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/desktop/desktop/releases/latest"
+    },
+    {
+      "Name": "Insomnia",
+      "Match": [
+        "Insomnia"
+      ],
+      "Latest": "",
+      "Desc": "API 客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/Kong/insomnia/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/core(?:%40|@)(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/Kong/insomnia/releases/latest"
+    },
+    {
+      "Name": "CMake",
+      "Match": [
+        "CMake"
+      ],
+      "Latest": "",
+      "Desc": "构建配置工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/Kitware/CMake/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/Kitware/CMake/releases/latest"
+    },
+    {
+      "Name": "Ninja",
+      "Match": [
+        "Ninja",
+        "Ninja Build"
+      ],
+      "MatchNameRegex": "(?i)^(?:Ninja|Ninja Build)(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "构建工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/ninja-build/ninja/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/ninja-build/ninja/releases/latest"
+    },
+    {
+      "Name": "LLVM",
+      "Match": [
+        "LLVM"
+      ],
+      "MatchNameRegex": "(?i)^LLVM(?:\\s+\\d+(?:\\.\\d+)+)?(?:\\s+\\((?:x64|arm64)\\))?$",
+      "Latest": "",
+      "Desc": "编译器工具链",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/llvm/llvm-project/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/llvmorg-(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/llvm/llvm-project/releases/latest"
+    },
+    {
+      "Name": "ccache",
+      "Match": [
+        "ccache"
+      ],
+      "Latest": "",
+      "Desc": "编译缓存",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/ccache/ccache/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/ccache/ccache/releases/latest"
+    },
+    {
+      "Name": "GitHub CLI",
+      "Match": [
+        "GitHub CLI"
+      ],
+      "Latest": "",
+      "Desc": "GitHub 命令行客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/cli/cli/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/cli/cli/releases/latest"
+    },
+    {
+      "Name": "Azure CLI",
+      "Match": [
+        "Azure CLI",
+        "Microsoft CLI 2.0 for Azure"
+      ],
+      "Latest": "",
+      "Desc": "Azure 命令行客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/Azure/azure-cli/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/azure-cli-(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/Azure/azure-cli/releases/latest"
+    },
+    {
+      "Name": "Raspberry Pi Imager",
+      "Match": [
+        "Raspberry Pi Imager"
+      ],
+      "Latest": "",
+      "Desc": "树莓派镜像安装工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/raspberrypi/rpi-imager/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/raspberrypi/rpi-imager/releases/latest"
+    },
+    {
+      "Name": "PCSX2",
+      "Match": [
+        "PCSX2"
+      ],
+      "Latest": "",
+      "Desc": "游戏主机模拟器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/PCSX2/pcsx2/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/PCSX2/pcsx2/releases/latest"
+    },
+    {
+      "Name": "Open-Shell",
+      "Match": [
+        "Open-Shell",
+        "Open-Shell Menu"
+      ],
+      "Latest": "",
+      "Desc": "开始菜单工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/Open-Shell/Open-Shell-Menu/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/Open-Shell/Open-Shell-Menu/releases/latest"
+    },
+    {
+      "Name": "UniGetUI",
+      "Match": [
+        "UniGetUI",
+        "WingetUI"
+      ],
+      "Latest": "",
+      "Desc": "软件包管理器界面",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/marticliment/UniGetUI/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/marticliment/UniGetUI/releases/latest"
+    },
+    {
+      "Name": "Bulk Crap Uninstaller",
+      "Match": [
+        "Bulk Crap Uninstaller",
+        "BCUninstaller"
+      ],
+      "Latest": "",
+      "Desc": "软件卸载工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/Klocman/Bulk-Crap-Uninstaller/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/Klocman/Bulk-Crap-Uninstaller/releases/latest"
+    },
+    {
+      "Name": "MediaInfo",
+      "Match": [
+        "MediaInfo"
+      ],
+      "MatchNameRegex": "(?i)^MediaInfo(?:\\s+GUI)?(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "媒体文件信息查看",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://mediaarea.net/en/MediaInfo/Download/Windows",
+        "Regex": "(?i)MediaInfo_GUI_(\\d+(?:\\.\\d+)+)_Windows_x64\\.exe"
+      },
+      "Download": "https://mediaarea.net/en/MediaInfo/Download/Windows"
+    },
+    {
+      "Name": "MKVToolNix",
+      "Match": [
+        "MKVToolNix"
+      ],
+      "Latest": "",
+      "Desc": "Matroska 工具套件",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://mkvtoolnix.download/downloads.html",
+        "Regex": "(?i)mkvtoolnix-64-bit-(\\d+(?:\\.\\d+)+)-setup\\.exe"
+      },
+      "Download": "https://mkvtoolnix.download/downloads.html"
+    },
+    {
+      "Name": "Go",
+      "Match": [
+        "Go Programming Language",
+        "Go"
+      ],
+      "MatchNameRegex": "(?i)^Go(?:\\s+Programming Language)?(?:\\s+(?:amd64|386|arm64|x64))?(?:\\s+(?:go)?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "Go 稳定工具链",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://go.dev/dl/?mode=json",
+        "Regex": "\"version\"\\s*:\\s*\"go(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://go.dev/dl/"
+    },
+    {
+      "Name": "WireGuard",
+      "Match": [
+        "WireGuard"
+      ],
+      "Latest": "",
+      "Desc": "WireGuard Windows 客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://download.wireguard.com/windows-client/",
+        "Regex": "(?i)wireguard-amd64-(\\d+(?:\\.\\d+)+)\\.msi",
+        "TakeMax": true
+      },
+      "Download": "https://www.wireguard.com/install/"
+    },
+    {
+      "Name": "Kdenlive",
+      "Match": [
+        "Kdenlive"
+      ],
+      "Latest": "",
+      "Desc": "视频剪辑",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://kdenlive.org/download/",
+        "Regex": "(?i)kdenlive-(\\d+(?:\\.\\d+)+)(?:-x86_64|-standalone)?\\.exe"
+      },
+      "Download": "https://kdenlive.org/download/"
+    },
+    {
+      "Name": "Bitwarden",
+      "Match": [
+        "Bitwarden"
+      ],
+      "MatchNameRegex": "(?i)^Bitwarden(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "Bitwarden 桌面客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://vault.bitwarden.com/download/?app=desktop&platform=windows",
+        "Regex": "(?i)^https://github\\.com/bitwarden/clients/releases/download/desktop-v(\\d+(?:\\.\\d+)+)/(?:bit-|commercial-)?Bitwarden-Installer-\\1\\.exe$",
+        "HeadRedirect": true
+      },
+      "Download": "https://bitwarden.com/download/"
+    },
+    {
+      "Name": "ONLYOFFICE Desktop Editors",
+      "Match": [
+        "ONLYOFFICE Desktop Editors"
+      ],
+      "Latest": "",
+      "Desc": "桌面办公套件",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/ONLYOFFICE/DesktopEditors/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/ONLYOFFICE/DesktopEditors/releases/latest"
+    },
+    {
+      "Name": "PDFsam Basic",
+      "Match": [
+        "PDFsam Basic"
+      ],
+      "Latest": "",
+      "Desc": "PDF 拆分合并",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/torakiki/pdfsam/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/torakiki/pdfsam/releases/latest"
+    },
+    {
+      "Name": "Xournal++",
+      "Match": [
+        "Xournal++",
+        "Xournal"
+      ],
+      "MatchNameRegex": "(?i)^Xournal\\+\\+(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "手写笔记与 PDF 标注",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/xournalpp/xournalpp/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/xournalpp/xournalpp/releases/latest"
+    },
+    {
+      "Name": "Greenshot",
+      "Match": [
+        "Greenshot"
+      ],
+      "Latest": "",
+      "Desc": "截图标注",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/greenshot/greenshot/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/greenshot/greenshot/releases/latest"
+    },
+    {
+      "Name": "ScreenToGif",
+      "Match": [
+        "ScreenToGif"
+      ],
+      "Latest": "",
+      "Desc": "动图录制",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/NickeManarin/ScreenToGif/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/NickeManarin/ScreenToGif/releases/latest"
+    },
+    {
+      "Name": "Nextcloud Desktop",
+      "Match": [
+        "Nextcloud",
+        "Nextcloud Desktop Client"
+      ],
+      "MatchNameRegex": "(?i)^Nextcloud(?:\\s+Desktop(?:\\s+Client)?)?(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "Nextcloud 桌面同步",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/nextcloud/desktop/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/nextcloud/desktop/releases/latest"
+    },
+    {
+      "Name": "ownCloud Desktop",
+      "Match": [
+        "ownCloud",
+        "ownCloud Desktop Client"
+      ],
+      "MatchNameRegex": "(?i)^ownCloud(?:\\s+Desktop(?:\\s+Client)?)?(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "ownCloud 桌面同步",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/owncloud/client/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/owncloud/client/releases/latest"
+    },
+    {
+      "Name": "Seafile",
+      "Match": [
+        "Seafile",
+        "Seafile Client"
+      ],
+      "MatchNameRegex": "(?i)^Seafile(?:\\s+Client)?(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "Seafile 同步客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/haiwen/seafile-client/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/haiwen/seafile-client/releases/latest"
+    },
+    {
+      "Name": "Cryptomator",
+      "Match": [
+        "Cryptomator"
+      ],
+      "Latest": "",
+      "Desc": "文件加密工具",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/cryptomator/cryptomator/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/cryptomator/cryptomator/releases/latest"
+    },
+    {
+      "Name": "PeaZip",
+      "Match": [
+        "PeaZip"
+      ],
+      "Latest": "",
+      "Desc": "压缩归档",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/peazip/PeaZip/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/peazip/PeaZip/releases/latest"
+    },
+    {
+      "Name": "NanaZip",
+      "Match": [
+        "NanaZip"
+      ],
+      "MatchNameRegex": "(?i)^NanaZip(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "压缩归档",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/M2Team/NanaZip/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/M2Team/NanaZip/releases/latest"
+    },
+    {
+      "Name": "小狼毫",
+      "Match": [
+        "小狼毫",
+        "Rime Weasel",
+        "Weasel"
+      ],
+      "MatchNameRegex": "(?i)^(?:小狼毫(?:输入法)?|Rime Weasel|Weasel)(?:\\s+v?\\d+(?:\\.\\d+)+)?$",
+      "Latest": "",
+      "Desc": "Rime Windows 输入法",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/rime/weasel/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/rime/weasel/releases/latest"
+    },
+    {
+      "Name": "OpenTabletDriver",
+      "Match": [
+        "OpenTabletDriver"
+      ],
+      "Latest": "",
+      "Desc": "数位板配置客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/OpenTabletDriver/OpenTabletDriver/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/OpenTabletDriver/OpenTabletDriver/releases/latest"
+    },
+    {
+      "Name": "RSS Guard",
+      "Match": [
+        "RSS Guard"
+      ],
+      "Latest": "",
+      "Desc": "RSS 阅读器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/martinrotter/rssguard/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/martinrotter/rssguard/releases/latest"
+    },
+    {
+      "Name": "HTTPie Desktop",
+      "Match": [
+        "HTTPie Desktop"
+      ],
+      "Latest": "",
+      "Desc": "桌面 API 客户端",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/HTTPie/desktop/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/HTTPie/desktop/releases/latest"
+    },
+    {
+      "Name": "Foxit PDF Reader",
+      "Match": [
+        "Foxit PDF Reader",
+        "Foxit Reader"
+      ],
+      "Latest": "",
+      "Desc": "PDF 阅读器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.foxit.com/pdf-reader/version-history/",
+        "Regex": "(?i)>\\s*Version (20\\d{2}(?:\\.\\d+){3})\\s*</button>",
+        "TakeMax": true
+      },
+      "Download": "https://www.foxit.com/pdf-reader/"
+    },
+    {
+      "Name": "Foxit PDF Editor",
+      "Match": [
+        "Foxit PDF Editor"
+      ],
+      "Latest": "",
+      "Desc": "PDF 编辑器",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.foxit.com/pdf-editor/version-history/",
+        "Regex": "(?i)>\\s*Version (20\\d{2}(?:\\.\\d+){3})\\s*</button>",
+        "TakeMax": true
+      },
+      "Download": "https://www.foxit.com/pdf-editor/"
+    },
+    {
+      "Name": "PDF24 Creator",
+      "Match": [
+        "PDF24 Creator"
+      ],
+      "Latest": "",
+      "Desc": "PDF 工具箱",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://creator.pdf24.org/listVersions.php",
+        "Regex": "(?i)pdf24-creator-(\\d+(?:\\.\\d+)+)-x64\\.exe",
+        "TakeMax": true
+      },
+      "Download": "https://tools.pdf24.org/en/creator"
+    },
+    {
+      "Name": "PDF Arranger",
+      "Match": [
+        "PDF Arranger"
+      ],
+      "Latest": "",
+      "Desc": "PDF 页面整理",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/pdfarranger/pdfarranger/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/pdfarranger/pdfarranger/releases/latest"
+    },
+    {
+      "Name": "Deskflow",
+      "Match": [
+        "Deskflow"
+      ],
+      "Latest": "",
+      "Desc": "跨电脑共享键鼠",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/deskflow/deskflow/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/deskflow/deskflow/releases/latest"
+    },
+    {
+      "Name": "QuickLook",
+      "Match": [
+        "QuickLook"
+      ],
+      "Latest": "",
+      "Desc": "Windows 文件预览",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://github.com/QL-Win/QuickLook/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/QL-Win/QuickLook/releases/latest"
+    },
+    {
+      "Name": "IrfanView",
+      "Match": [
+        "IrfanView"
+      ],
+      "MatchNameRegex": "(?i)^IrfanView(?:\\s+v?\\d+(?:\\.\\d+)+)?(?:\\s*\\((?:32-bit|64-bit|x86|x64)\\))?$",
+      "Latest": "",
+      "Desc": "图像浏览",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.irfanview.com/",
+        "Regex": "(?i)<strong>\\s*Current version (\\d+(?:\\.\\d+)+)\\s*</strong>"
+      },
+      "Download": "https://www.irfanview.com/"
+    },
+    {
+      "Name": "XnView MP",
+      "Match": [
+        "XnView MP",
+        "XnViewMP"
+      ],
+      "Latest": "",
+      "Desc": "图像管理",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.xnview.com/en/xnviewmp/",
+        "Regex": "(?i)XnView\\s+MP\\s+(\\d+(?:\\.\\d+){2})\\b"
+      },
+      "Download": "https://www.xnview.com/en/xnviewmp/"
+    },
+    {
+      "Name": "Bandizip",
+      "Match": [
+        "Bandizip"
+      ],
+      "Latest": "",
+      "Desc": "Windows 压缩归档",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.bandisoft.com/bandizip/history/",
+        "Regex": "(?i)<div class=\"cell1\">\\s*v(\\d+(?:\\.\\d+)+)\\s*</div>"
+      },
+      "Download": "https://www.bandisoft.com/bandizip/"
+    },
+    {
+      "Name": "Bandicam",
+      "Match": [
+        "Bandicam"
+      ],
+      "Latest": "",
+      "Desc": "Windows 录屏",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://www.bandicam.com/downloads/version_history/",
+        "Regex": "(?i)<h3>\\s*(\\d+(?:\\.\\d+){2,3})\\s*\\(<a href=\"/downloads/ing/\""
+      },
+      "Download": "https://www.bandicam.com/downloads/",
+      "ManualOnly": true,
+      "UpdateChannel": "原渠道更新",
+      "ManualNote": "使用 Bandicam 的官方更新入口核对授权及年度版本。"
+    },
+    {
+      "Name": "PicPick",
+      "Match": [
+        "PicPick"
+      ],
+      "Latest": "",
+      "Desc": "截图标注",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://picpick.app/en/changelog/",
+        "Regex": "(?i)<h2>\\s*(\\d+(?:\\.\\d+){2})\\s*\\(\\d{4}-\\d{2}-\\d{2}\\)\\s*</h2>"
+      },
+      "Download": "https://picpick.app/en/download/"
+    },
+    {
+      "Name": "Discord",
+      "Match": ["Discord"],
+      "MatchNameRegex": "(?i)^Discord$",
+      "Latest": "",
+      "WingetId": "Discord.Discord",
+      "Desc": "Discord Windows 稳定版",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://updates.discord.com/distributions/app/manifests/latest?channel=stable&platform=win&arch=x64",
+        "Fields": ["full", "host_version"],
+        "NumericVersionParts": true
+      },
+      "Download": "https://discord.com/download"
+    },
+    {
+      "Name": "Slack",
+      "Match": ["Slack"],
+      "MatchNameRegex": "(?i)^Slack(?:\\s*\\((?:64-bit|x64)\\))?$",
+      "Latest": "",
+      "WingetId": "SlackTechnologies.Slack",
+      "Desc": "Slack Windows 桌面版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://slack.com/downloads/windows",
+        "Regex": "page-downloads__hero__meta-text__version\"[^>]*>[^<\\d]*(\\d+(?:\\.\\d+){2})\\s*<"
+      },
+      "Download": "https://slack.com/downloads/windows"
+    },
+    {
+      "Name": "Zoom Workplace x64",
+      "Match": ["Zoom"],
+      "MatchNameRegex": "(?i)^Zoom(?: Workplace)?\\s*\\((?:64-bit|x64)\\)$",
+      "Latest": "",
+      "WingetId": "Zoom.Zoom",
+      "Desc": "Zoom Workplace Windows x64 版",
+      "Api": {
+        "Kind": "JsonField",
+        "Url": "https://zoom.us/rest/download?os=win&arch=x86_64",
+        "Fields": ["result", "downloadVO", "zoomX64", "version"]
+      },
+      "Download": "https://zoom.us/download"
+    },
+    {
+      "Name": "Signal Desktop",
+      "Match": ["Signal"],
+      "MatchNameRegex": "(?i)^Signal(?: Desktop)?$",
+      "Latest": "",
+      "WingetId": "OpenWhisperSystems.Signal",
+      "Desc": "Signal Windows 稳定版",
+      "Api": {
+        "Kind": "Regex",
+        "Url": "https://updates.signal.org/desktop/latest.yml",
+        "Regex": "(?m)^version:[ \\t]+(\\d+(?:\\.\\d+){2})[ \\t]*\\r?$"
+      },
+      "Download": "https://signal.org/download/windows/"
+    },
+      {
+        "Name": "rtk",
+        "Match": [
+          "rtk",
+          "Rust Token Killer"
+        ],
+        "MatchNameRegex": "(?i)^\\s*(?:rtk|Rust Token Killer)\\s*$",
+      "MatchPublisherRegex": "(?i)^\\s*rtk-ai\\s*$",
+        "Latest": "",
+        "Desc": "Rust Token Killer Windows 命令行工具",
+        "WingetId": "rtk-ai.rtk",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://github.com/rtk-ai/rtk/releases/latest",
+          "Regex": "(?i)<meta\\s+property=\"og:url\"\\s+content=\"(?:https://github\\.com)?/rtk-ai/rtk/releases/tag/v(\\d+(?:\\.\\d+){2})\""
+        },
+        "Download": "https://github.com/rtk-ai/rtk/releases/latest",
+        "AllowCatalogUpgrade": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualOnly": true,
+        "ManualNote": "用 rtk-ai.rtk 的已装包身份和发布版本确认升级。"
+      },
+      {
+        "Name": "Tailscale",
+        "Match": [
+          "Tailscale"
+        ],
+        "MatchNameRegex": "(?i)^\\s*Tailscale(?:\\s+v?\\d+(?:\\.\\d+)+)?\\s*$",
+        "Latest": "",
+        "Desc": "Tailscale Windows 稳定通道",
+        "WingetId": "Tailscale.Tailscale",
+      "AllowCatalogUpgrade": true,
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "已装包身份与官网稳定版一致时可自动升级。",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://dl.tailscale.com/stable/",
+          "Regex": "(?i)\\bhref=\"(?:[^\"]*/)?tailscale-setup-(\\d+(?:\\.\\d+){2})-amd64\\.msi\"",
+          "TakeMax": true
+        },
+        "Download": "https://tailscale.com/download/windows"
+      },
+      {
+        "Name": "KopiaUI",
+        "Match": [
+          "KopiaUI",
+          "Kopia UI"
+        ],
+        "MatchNameRegex": "(?i)^\\s*Kopia\\s*UI(?:\\s+v?\\d+(?:\\.\\d+)+)?\\s*$",
+        "Latest": "",
+        "Desc": "Kopia 图形备份客户端",
+        "WingetId": "Kopia.KopiaUI",
+      "AllowCatalogUpgrade": true,
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "只匹配已装的 KopiaUI 包，保留现有备份配置和安装渠道。",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://github.com/kopia/kopia/releases/latest",
+          "Regex": "(?i)<meta\\s+property=\"og:url\"\\s+content=\"(?:https://github\\.com)?/kopia/kopia/releases/tag/v(\\d+(?:\\.\\d+){2})\""
+        },
+        "Download": "https://github.com/kopia/kopia/releases/latest"
+      },
+      {
+        "Name": "restic",
+        "Match": [
+          "restic"
+        ],
+        "MatchNameRegex": "(?i)^\\s*restic(?:\\s+v?\\d+(?:\\.\\d+)+)?\\s*$",
+        "Latest": "",
+        "Desc": "restic 命令行备份工具",
+        "WingetId": "restic.restic",
+      "AllowCatalogUpgrade": true,
+      "UpdateChannel": "原渠道更新",
+      "ManualOnly": true,
+      "ManualNote": "只升级已匹配的 restic 包，便携副本继续由原渠道维护。",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://github.com/restic/restic/releases/latest",
+          "Regex": "(?i)<meta\\s+property=\"og:url\"\\s+content=\"(?:https://github\\.com)?/restic/restic/releases/tag/v(\\d+(?:\\.\\d+){2})\""
+        },
+        "Download": "https://github.com/restic/restic/releases/latest"
+      },
+      {
+        "Name": "Python 3.10",
+        "Match": [
+          "Python 3.10"
+        ],
+        "MatchNameRegex": "(?i)^\\s*Python\\s+(3\\.10\\.\\d+)\\s*\\((?:32-bit|64-bit|ARM64|x86|x64)\\)\\s*$",
+        "VersionFromName": true,
+        "Latest": "",
+        "Desc": "Python.org Windows 经典安装版，仅更新同一分支",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://www.python.org/downloads/windows/",
+          "Regex": "(?i)\\bhref=\"https://www\\.python\\.org/ftp/python/(3\\.10\\.\\d+)/python-\\1(?:-amd64|-arm64)?\\.exe\"",
+          "TakeMax": true
+        },
+        "Download": "https://www.python.org/downloads/windows/",
+        "WingetId": "Python.Python.3.10",
+        "AllowCatalogUpgrade": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualOnly": true,
+        "ManualNote": "按当前 Python 分支及 Windows 安装渠道更新。"
+      },
+      {
+        "Name": "Python 3.11",
+        "Match": [
+          "Python 3.11"
+        ],
+        "MatchNameRegex": "(?i)^\\s*Python\\s+(3\\.11\\.\\d+)\\s*\\((?:32-bit|64-bit|ARM64|x86|x64)\\)\\s*$",
+        "VersionFromName": true,
+        "Latest": "",
+        "Desc": "Python.org Windows 经典安装版，仅更新同一分支",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://www.python.org/downloads/windows/",
+          "Regex": "(?i)\\bhref=\"https://www\\.python\\.org/ftp/python/(3\\.11\\.\\d+)/python-\\1(?:-amd64|-arm64)?\\.exe\"",
+          "TakeMax": true
+        },
+        "Download": "https://www.python.org/downloads/windows/",
+        "WingetId": "Python.Python.3.11",
+        "AllowCatalogUpgrade": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualOnly": true,
+        "ManualNote": "按当前 Python 分支及 Windows 安装渠道更新。"
+      },
+      {
+        "Name": "Python 3.12",
+        "Match": [
+          "Python 3.12"
+        ],
+        "MatchNameRegex": "(?i)^\\s*Python\\s+(3\\.12\\.\\d+)\\s*\\((?:32-bit|64-bit|ARM64|x86|x64)\\)\\s*$",
+        "VersionFromName": true,
+        "Latest": "",
+        "Desc": "Python.org Windows 经典安装版，仅更新同一分支",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://www.python.org/downloads/windows/",
+          "Regex": "(?i)\\bhref=\"https://www\\.python\\.org/ftp/python/(3\\.12\\.\\d+)/python-\\1(?:-amd64|-arm64)?\\.exe\"",
+          "TakeMax": true
+        },
+        "Download": "https://www.python.org/downloads/windows/",
+        "WingetId": "Python.Python.3.12",
+        "AllowCatalogUpgrade": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualOnly": true,
+        "ManualNote": "按当前 Python 分支及 Windows 安装渠道更新。"
+      },
+      {
+        "Name": "Python 3.13",
+        "Match": [
+          "Python 3.13"
+        ],
+        "MatchNameRegex": "(?i)^\\s*Python\\s+(3\\.13\\.\\d+)\\s*\\((?:32-bit|64-bit|ARM64|x86|x64)\\)\\s*$",
+        "VersionFromName": true,
+        "Latest": "",
+        "Desc": "Python.org Windows 经典安装版，仅更新同一分支",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://www.python.org/downloads/windows/",
+          "Regex": "(?i)\\bhref=\"https://www\\.python\\.org/ftp/python/(3\\.13\\.\\d+)/python-\\1(?:-amd64|-arm64)?\\.exe\"",
+          "TakeMax": true
+        },
+        "Download": "https://www.python.org/downloads/windows/",
+        "WingetId": "Python.Python.3.13",
+        "AllowCatalogUpgrade": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualOnly": true,
+        "ManualNote": "按当前 Python 分支及 Windows 安装渠道更新。"
+      },
+      {
+        "Name": "Python 3.14",
+        "Match": [
+          "Python 3.14"
+        ],
+        "MatchNameRegex": "(?i)^\\s*Python\\s+(3\\.14\\.\\d+)\\s*\\((?:32-bit|64-bit|ARM64|x86|x64)\\)\\s*$",
+        "VersionFromName": true,
+        "Latest": "",
+        "Desc": "Python.org Windows 经典安装版，仅更新同一分支",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://www.python.org/downloads/windows/",
+          "Regex": "(?i)\\bhref=\"https://www\\.python\\.org/ftp/python/(3\\.14\\.\\d+)/python-\\1(?:-amd64|-arm64)?\\.exe\"",
+          "TakeMax": true
+        },
+        "Download": "https://www.python.org/downloads/windows/",
+        "WingetId": "Python.Python.3.14",
+        "AllowCatalogUpgrade": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualOnly": true,
+        "ManualNote": "按当前 Python 分支及 Windows 安装渠道更新。"
+      },
+      {
+        "Name": "CPUID CPU-Z",
+        "Match": ["CPU-Z"],
+        "MatchNameRegex": "(?i)^(?:CPUID )?CPU-Z(?: (?:v?\\d+(?:\\.\\d+){1,3}|\\((?:x86|x64|32-bit|64-bit)\\)))?$",
+        "MatchPublisherRegex": "(?i)^CPUID\\b",
+        "Latest": "",
+        "Desc": "CPUID CPU-Z 标准版",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://www.cpuid.com/softwares/cpu-z.html",
+          "Regex": "(?i)\\bcpu-z_(\\d+(?:\\.\\d+){1,3})-en\\.exe\\b",
+          "TakeMax": true
+        },
+        "Download": "https://www.cpuid.com/softwares/cpu-z.html",
+        "WingetId": "CPUID.CPU-Z",
+        "AllowCatalogUpgrade": true,
+        "ManualOnly": true,
+        "UpdateChannel": "原渠道更新"
+      },
+      {
+        "Name": "Fan Control",
+        "Match": ["Fan Control", "FanControl"],
+        "MatchNameRegex": "(?i)^Fan ?Control(?: \\(?(?:v)?\\d+(?:\\.\\d+)*\\)?)?$",
+        "Latest": "",
+        "Desc": "Rem0o Fan Control",
+        "Api": {
+          "Kind": "JsonField",
+          "Url": "https://api.github.com/repos/Rem0o/FanControl.Releases/releases/latest",
+          "Fields": ["tag_name"]
+        },
+        "Download": "https://github.com/Rem0o/FanControl.Releases/releases/latest",
+        "WingetId": "Rem0o.FanControl",
+        "ManualOnly": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualNote": "官网同时提供不同运行时版本，保留当前安装渠道。"
+      },
+      {
+        "Name": "LibreHardwareMonitor",
+        "Match": ["LibreHardwareMonitor", "Libre Hardware Monitor"],
+        "MatchNameRegex": "(?i)^Libre ?Hardware ?Monitor(?: v?\\d+(?:\\.\\d+){1,3})?$",
+        "Latest": "",
+        "Desc": "LibreHardwareMonitor 正式发布",
+        "Api": {
+          "Kind": "JsonField",
+          "Url": "https://api.github.com/repos/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest",
+          "Fields": ["tag_name"]
+        },
+        "Download": "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest",
+        "ManualOnly": true,
+        "UpdateChannel": "便携发布"
+      },
+      {
+        "Name": "VIA",
+        "Match": ["VIA"],
+        "MatchNameRegex": "(?i)^VIA(?: v?\\d+(?:\\.\\d+){1,3})?$",
+        "MatchPublisherRegex": "(?i)^(?:VIA|the-via|VIA Contributors)$",
+        "Latest": "",
+        "Desc": "VIA 键盘配置客户端",
+        "Api": {
+          "Kind": "JsonField",
+          "Url": "https://api.github.com/repos/the-via/releases/releases/latest",
+          "Fields": ["tag_name"]
+        },
+        "Download": "https://github.com/the-via/releases/releases/latest",
+        "ManualOnly": true,
+        "UpdateChannel": "原渠道更新"
+      },
+      {
+        "Name": "Python 3.15",
+        "Match": [
+          "Python 3.15"
+        ],
+        "MatchNameRegex": "(?i)^\\s*Python\\s+(3\\.15\\.\\d+)\\s*\\((?:32-bit|64-bit|ARM64|x86|x64)\\)\\s*$",
+        "VersionFromName": true,
+        "Latest": "",
+        "Desc": "Python.org Windows 经典安装版，仅更新同一分支",
+        "Api": {
+          "Kind": "Regex",
+          "Url": "https://www.python.org/downloads/windows/",
+          "Regex": "(?i)\\bhref=\"https://www\\.python\\.org/ftp/python/(3\\.15\\.\\d+)/python-\\1(?:-amd64|-arm64)?\\.exe\"",
+          "TakeMax": true
+        },
+        "Download": "https://www.python.org/downloads/windows/",
+        "WingetId": "Python.Python.3.15",
+        "AllowCatalogUpgrade": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualOnly": true,
+        "ManualNote": "按当前 Python 分支及 Windows 安装渠道更新。"
+      },
+      {
+        "Name": "Argus",
+        "Match": ["Argus"],
+        "MatchNameRegex": "(?i)^Argus(?: Privileged)?(?: v?\\d+(?:\\.\\d+){1,3})?$",
+        "Latest": "",
+        "Desc": "Argus Windows 任务管理器与性能监控",
+        "Api": {
+          "Kind": "JsonField",
+          "Url": "https://api.github.com/repos/Ray-lea/Argus/releases/latest",
+          "Fields": ["tag_name"]
+        },
+        "Download": "https://github.com/Ray-lea/Argus/releases/latest",
+        "ManualOnly": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualNote": "通过 GitHub Releases 或 Argus 应用内更新。"
+      },
+      {
+        "Name": "PawnIO",
+        "Match": ["PawnIO"],
+        "MatchNameRegex": "(?i)^PawnIO(?: v?\\d+(?:\\.\\d+){1,3})?$",
+        "Latest": "",
+        "Desc": "namazso PawnIO 通用硬件访问驱动",
+        "Api": {
+          "Kind": "JsonField",
+          "Url": "https://api.github.com/repos/namazso/PawnIO.Setup/releases/latest",
+          "Fields": ["tag_name"]
+        },
+        "Download": "https://github.com/namazso/PawnIO.Setup/releases/latest",
+        "ManualOnly": true,
+        "UpdateChannel": "原渠道更新",
+        "ManualNote": "内核驱动需通过官方安装包升级。"
+      }
+  ]
+}

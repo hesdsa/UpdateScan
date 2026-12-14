@@ -1,0 +1,32 @@
+# UpdateScan Git Ignore — Prevent personal machine snapshots, caches, and build outputs from leaking to GitHub
+
+# Personal runtime snapshots & caches
+最近扫描.json
+验证-*.json
+*.cache.json
+appdb.cache.json
+*.log
+启动自检.log
+启动错误.log
+MCP-错误.log
+GUI-Debug.log*
+
+# Local backups & temporary artifacts
+*.bak*
+backup-*
+task-backup-*
+*.tmp
+$null
+
+# Build & release artifacts (uploaded via GitHub Actions Releases instead of git tree)
+dist/
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS & IDE metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
