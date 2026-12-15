@@ -56,3 +56,17 @@ jobs:
         with:
           files: release-assets/*
           generate_release_notes: true
+          body: |
+            ## UpdateScan ${{ github.ref_name }} — Cross-Platform Release
+
+            ### Downloads / 全平台下载
+            - **Windows Installer**: `UpdateScan-Setup-${{ github.ref_name }}.exe` (Inno Setup 6 standard installer)
+            - **Windows Portable**: `UpdateScan-${{ github.ref_name }}-Portable.zip` (unzip & run `UpdateScan.exe`)
+            - **macOS Universal**: `UpdateScan-${{ github.ref_name }}-macOS-Universal.tar.gz` (`bash install.sh`, zero `pip` deps)
+            - **Linux Universal**: `UpdateScan-${{ github.ref_name }}-Linux-Universal.tar.gz` (`bash install.sh`, zero `pip` deps)
+            - **Integrity**: `SHA256SUMS.txt`
+
+            ### Quick Start / 快速上手
+            - **Windows GUI**: Launch `UpdateScan.exe` (auto-detects PC hardware/software/drivers and pre-selects verified safe updates)
+            - **Windows CLI Interactive**: `powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-Updates.ps1 -Interactive`
+            - **macOS / Linux**: `updatescan -i` (interactive CLI) or `updatescan --web` (local Web Console) or `updatescan --mcp` (AI MCP Server)

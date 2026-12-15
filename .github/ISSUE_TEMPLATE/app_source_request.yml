@@ -1,0 +1,35 @@
+name: App Source Request / 新增软件官方源适配
+description: Request official publisher feed coverage in appdb.json or a new engineering software lock preset
+title: "[App Source]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: app_name
+    attributes:
+      label: Software Name / 软件名称
+      placeholder: "e.g. Blender / KiCad / WeChat"
+    validations:
+      required: true
+  - type: input
+    id: official_url
+    attributes:
+      label: Official Download / Release Page URL / 官方下载或发布页
+      placeholder: "https://..."
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Target Platform / 目标平台
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Cross-Platform (Windows + macOS + Linux)
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Extra Notes / 补充说明
+      description: WinGet ID, Homebrew formula/cask, or whether it is license-sensitive engineering software.

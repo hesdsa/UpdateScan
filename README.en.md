@@ -1,8 +1,24 @@
-# UpdateScan (v3.22)
+# UpdateScan (v3.23)
 
-**Cross-Platform Software Asset, Official-Source Update Verifier & Engineering Environment Guard for Windows, macOS, and Linux — with Native MCP AI Integration.**
+[![Multi-OS CI](https://github.com/hesdsa/UpdateScan/actions/workflows/ci.yml/badge.svg)](https://github.com/hesdsa/UpdateScan/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/hesdsa/UpdateScan?label=Release&color=2563eb)](https://github.com/hesdsa/UpdateScan/releases/latest)
+[![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux-0ea5e9)](https://github.com/hesdsa/UpdateScan/releases/latest)
+[![MCP Ready](https://img.shields.io/badge/MCP-Read--Only%20AI%20Server-8b5cf6)](https://github.com/hesdsa/UpdateScan)
 
-[简体中文](./README.md) | **English** | [Commercial & Open-Core Editions](./COMMERCIAL.md) | [Security Policy](./SECURITY.md)
+**Cross-Platform Hardware, Driver & Software Update Verifier, Engineering Environment Guard & Native MCP AI Server for Windows, macOS, and Linux.**
+
+[简体中文](./README.md) | **English** | [Download Latest](https://github.com/hesdsa/UpdateScan/releases/latest) | [Commercial & Open-Core Editions](./COMMERCIAL.md) | [Security Policy](./SECURITY.md)
+
+### Download ([GitHub Releases](https://github.com/hesdsa/UpdateScan/releases/latest))
+
+| Platform | Package | Requirements | Highlights |
+| :--- | :--- | :--- | :--- |
+| **Windows 10 / 11 (Installer)** | `UpdateScan-Setup-v3.23.exe` | Built-in PowerShell 5.1 | Standard Inno Setup wizard, native zero-console GUI |
+| **Windows 10 / 11 (Portable)** | `UpdateScan-v3.23-Portable.zip` | Unzip & run | Double-click `UpdateScan.exe`, full `PCTools` included |
+| **macOS (Apple Silicon / Intel)** | `UpdateScan-v3.23-macOS-Universal.tar.gz` | Python 3.8+ (zero `pip` deps) | Homebrew, `mas`, `/Applications`, `-i` interactive, `--web`, `--mcp` |
+| **Linux (Debian / Fedora / Arch)** | `UpdateScan-v3.23-Linux-Universal.tar.gz` | Python 3.8+ (zero `pip` deps) | APT, DNF, Pacman, Flatpak, Snap, AppImage, `-i`, `--web`, `--mcp` |
+| **Checksums** | `SHA256SUMS.txt` | — | Automated GitHub Actions SHA-256 verification manifest |
 
 ---
 
@@ -22,7 +38,7 @@
 ## Quick Start
 
 ### Windows
-Download `UpdateScan-Setup-v3.22.exe` or `UpdateScan-v3.22-Portable.zip` from **GitHub Releases**, or run from source:
+Download `UpdateScan-Setup-v3.23.exe` or `UpdateScan-v3.23-Portable.zip` from **GitHub Releases**, or run from source:
 ```powershell
 # Launch native zero-console GUI (auto-detects PC hardware/software/drivers & pre-selects safe updates)
 .\UpdateScan.exe

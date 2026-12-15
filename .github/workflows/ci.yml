@@ -13,6 +13,7 @@ jobs:
   windows-native-engine:
     name: Windows Native Engine & MCP (240+ Assertions)
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +30,7 @@ jobs:
   cross-platform-matrix:
     name: Cross-Platform Engine & MCP (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:

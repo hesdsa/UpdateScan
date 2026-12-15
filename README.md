@@ -1,6 +1,22 @@
-# UpdateScan v3.22（Windows · macOS · Linux 跨平台硬件/软件/驱动自动检测与更新管家）
+# UpdateScan v3.23（Windows · macOS · Linux 跨平台硬件/软件/驱动自动检测与更新管家）
 
-**简体中文** | [English](./README.en.md) | [商业版与 Open-Core 版本矩阵](./COMMERCIAL.md) | [安全架构与漏洞披露](./SECURITY.md) | [贡献指南](./CONTRIBUTING.md)
+[![Multi-OS CI](https://github.com/hesdsa/UpdateScan/actions/workflows/ci.yml/badge.svg)](https://github.com/hesdsa/UpdateScan/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/hesdsa/UpdateScan?label=Release&color=2563eb)](https://github.com/hesdsa/UpdateScan/releases/latest)
+[![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux-0ea5e9)](https://github.com/hesdsa/UpdateScan/releases/latest)
+[![MCP Ready](https://img.shields.io/badge/MCP-Read--Only%20AI%20Server-8b5cf6)](#mcp-ai-访问)
+
+**简体中文** | [English](./README.en.md) | [下载最新版](https://github.com/hesdsa/UpdateScan/releases/latest) | [商业版与 Open-Core 版本矩阵](./COMMERCIAL.md) | [安全架构与漏洞披露](./SECURITY.md) | [贡献指南](./CONTRIBUTING.md)
+
+### 全平台一键下载（[GitHub Releases](https://github.com/hesdsa/UpdateScan/releases/latest)）
+
+| 操作系统 | 推荐安装包 | 运行要求 | 说明 |
+| :--- | :--- | :--- | :--- |
+| **Windows 10 / 11（标准安装）** | `UpdateScan-Setup-v3.23.exe` | 系统自带 PowerShell 5.1 | 标准安装向导，自动生成快捷方式与开始菜单 |
+| **Windows 10 / 11（绿色便携）** | `UpdateScan-v3.23-Portable.zip` | 零安装、解压即用 | 双击 `UpdateScan.exe` 直接打开零黑窗 GUI |
+| **macOS（Apple Silicon / Intel）** | `UpdateScan-v3.23-macOS-Universal.tar.gz` | Python 3.8+（零 `pip` 依赖） | `bash install.sh` 后支持 `updatescan -i` / `--web` / `--mcp` |
+| **Linux（Ubuntu / Debian / Fedora / Arch）** | `UpdateScan-v3.23-Linux-Universal.tar.gz` | Python 3.8+（零 `pip` 依赖） | 支持 APT / DNF / Pacman / Flatpak / Snap / AppImage |
+| **完整性校验** | `SHA256SUMS.txt` | — | 所有四端产物均由 GitHub Actions 自动生成 SHA-256 校验值 |
 
 全平台（**Windows / macOS / Linux**）软件资产盘点、官方源交叉核验、**16 类工业/科研软件保护锁** 与 **原生 MCP AI 接口** 工具箱：
 - **自动配置画像与智能勾选（v3.22 新增）**：打开即 1 秒内自动检测安装者电脑的 **CPU/核数、内存、显卡、磁盘、主板/BIOS、已装软件与驱动健康**，扫描后自动预勾选官方核实的安全更新项，支持 GUI「推荐勾选」、Windows CLI `-Interactive` 与 macOS/Linux `-i` 交互式按编号勾选更新，以及 `--web` 网页版复选框与命令生成
