@@ -85,6 +85,8 @@ Export-ModuleMember -Function @(
     'Invoke-USSilentInstall',
     'Test-USInstallerNeedsElevation',
     'Invoke-USDirectUpdate',
+    'Get-USDownloadCacheSummary',
+    'Clear-USStaleDownloadCache',
     'Get-USInstalledVersionByName',
     'Get-USUpdateCoverage',
     'Invoke-AppDbRefresh',

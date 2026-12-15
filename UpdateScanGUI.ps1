@@ -2002,11 +2002,12 @@ $btnOpenReport = New-USButton -Text '打开报告文件夹' -X 18  -Y 140 -W 140
 $btnShortcut   = New-USButton -Text '桌面快捷方式'   -X 166 -Y 140 -W 140 -H 40 -Kind Ghost
 $btnAbout      = New-USButton -Text '关于'           -X 314 -Y 140 -W 80  -H 40 -Kind Ghost
 $btnExit       = New-USButton -Text '退出程序'       -X 402 -Y 140 -W 100 -H 40 -Kind Ghost
+$btnCleanCache = New-USButton -Text '清理安装缓存'   -X 510 -Y 140 -W 136 -H 40 -Kind Ghost
 $btnInstHist     = New-USButton -Text '安装历史'           -X 18  -Y 188 -W 98  -H 34 -Kind Ghost
 $btnCopyMcp      = New-USButton -Text '交给 AI 配置 (MCP)' -X 124 -Y 188 -W 154 -H 34 -Kind Ghost
 $btnHtmlReport   = New-USButton -Text '可视化体检报告'     -X 286 -Y 188 -W 136 -H 34 -Kind Ghost
 $btnExportBundle = New-USButton -Text '导出装机软件束'     -X 430 -Y 188 -W 152 -H 34 -Kind Ghost
-$cardAbout.Controls.AddRange(@($btnOpenReport,$btnShortcut,$btnAbout,$btnExit,$btnInstHist,$btnCopyMcp,$btnHtmlReport,$btnExportBundle))
+$cardAbout.Controls.AddRange(@($btnOpenReport,$btnShortcut,$btnAbout,$btnExit,$btnCleanCache,$btnInstHist,$btnCopyMcp,$btnHtmlReport,$btnExportBundle))
 $pageSet.Controls.Add($cardAbout)
 
 # ---- 系统集成与维护 ----
@@ -2853,6 +2854,33 @@ $btnHtmlReport.Add_Click({
         Start-Process -FilePath $htmlPath
     } catch {
         [void][System.Windows.Forms.MessageBox]::Show(('生成可视化体检报告失败：' + $_.Exception.Message), '可视化体检报告', 'OK', 'Error')
+    }
+})
+$btnCleanCache.Add_Click({
+    try {
+        $cacheDir = Join-Path $reportRoot 'downloads'
+        $sum = Get-USDownloadCacheSummary -CacheDir $cacheDir -MaxAgeDays 14
+        if ($sum.TotalFiles -eq 0) {
+            [void][System.Windows.Forms.MessageBox]::Show("下载缓存目录为空（$cacheDir），无需清理。", '清理安装缓存', 'OK', 'Information')
+            return
+        }
+        $topList = @($sum.Items | Select-Object -First 6 | ForEach-Object { "  · $($_.Name)  ($($_.SizeMB) MB)" }) -join "`n"
+        $prompt = @(
+            "缓存目录：$cacheDir",
+            ("共 {0} 个文件，合计 {1} MB；其中 14 天前旧包/残留 {2} 个（{3} MB）。" -f $sum.TotalFiles, $sum.TotalMB, $sum.StaleFiles, $sum.StaleMB),
+            $(if ($topList) { "`n待清理旧包示例：`n$topList" } else { '' }),
+            "",
+            "点击「是」仅清理 14 天前旧包与残留文件；点击「否」取消。"
+        ) -join "`n"
+        $ans = [System.Windows.Forms.MessageBox]::Show($prompt, '清理安装缓存', 'YesNo', 'Question', 'Button2')
+        if ($ans -eq [System.Windows.Forms.DialogResult]::Yes) {
+            $res = Clear-USStaleDownloadCache -CacheDir $cacheDir -MaxAgeDays 14
+            [void][System.Windows.Forms.MessageBox]::Show(
+                ("已清理 {0} 个过期缓存文件，释放 {1} MB{2}。" -f $res.DeletedFiles, $res.FreedMB, $(if ($res.SkippedLocked -gt 0) { "（跳过 $($res.SkippedLocked) 个占用中文件）" } else { '' })),
+                '清理完成', 'OK', 'Information')
+        }
+    } catch {
+        [void][System.Windows.Forms.MessageBox]::Show(('清理安装缓存失败：' + $_.Exception.Message), '清理安装缓存', 'OK', 'Error')
     }
 })
 $btnExportBundle.Add_Click({

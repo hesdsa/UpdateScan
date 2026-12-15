@@ -1963,3 +1963,79 @@ function Get-USUpdateCoverage {
     $result | Add-Member -NotePropertyName Rows    -NotePropertyValue $rowArray
     return $result
 }
+
+function Get-USDownloadCacheSummary {
+    <# 统计 UpdateScan 下载缓存目录（默认 %USERPROFILE%\UpdateScan\downloads）的占用情况与过期旧包清单。#>
+    [CmdletBinding()]
+    param(
+        [string]$CacheDir = (Join-Path (Join-Path $env:USERPROFILE 'UpdateScan') 'downloads'),
+        [int]$MaxAgeDays = 14
+    )
+    $cutoff = (Get-Date).AddDays(-[Math]::Max(0, $MaxAgeDays))
+    $allFiles = @()
+    if ($CacheDir -and (Test-Path -LiteralPath $CacheDir -PathType Container)) {
+        $allFiles = @(Get-ChildItem -LiteralPath $CacheDir -File -ErrorAction SilentlyContinue)
+    }
+    $stale = @($allFiles | Where-Object { $_.LastWriteTime -lt $cutoff -or $_.Name -match '\.(lock|part|part\.log|part\.url)$' })
+    $totalBytes = [long]0
+    foreach ($f in $allFiles) { $totalBytes += [long]$f.Length }
+    $staleBytes = [long]0
+    foreach ($f in $stale) { $staleBytes += [long]$f.Length }
+    return [pscustomobject]@{
+        CacheDir    = $CacheDir
+        TotalFiles  = $allFiles.Count
+        TotalBytes  = $totalBytes
+        TotalMB     = [math]::Round($totalBytes / 1MB, 1)
+        StaleFiles  = $stale.Count
+        StaleBytes  = $staleBytes
+        StaleMB     = [math]::Round($staleBytes / 1MB, 1)
+        MaxAgeDays  = $MaxAgeDays
+        Items       = @($stale | Sort-Object Length -Descending | ForEach-Object {
+            [pscustomobject]@{ Name = $_.Name; Path = $_.FullName; SizeMB = [math]::Round($_.Length / 1MB, 1); LastWriteTime = $_.LastWriteTime }
+        })
+    }
+}
+
+function Clear-USStaleDownloadCache {
+    <# 安全清理过期或残余的 UpdateScan 下载缓存（默认仅清理超过 MaxAgeDays 天的旧安装包及 .lock/.part 残留；支持 -DryRun 审计预览）。#>
+    [CmdletBinding()]
+    param(
+        [string]$CacheDir = (Join-Path (Join-Path $env:USERPROFILE 'UpdateScan') 'downloads'),
+        [int]$MaxAgeDays = 14,
+        [switch]$All,
+        [switch]$DryRun
+    )
+    $summary = Get-USDownloadCacheSummary -CacheDir $CacheDir -MaxAgeDays $(if ($All) { 0 } else { $MaxAgeDays })
+    $targets = if ($All -and $CacheDir -and (Test-Path -LiteralPath $CacheDir -PathType Container)) {
+        @(Get-ChildItem -LiteralPath $CacheDir -File -ErrorAction SilentlyContinue)
+    } else {
+        @($summary.Items | ForEach-Object { Get-Item -LiteralPath $_.Path -ErrorAction SilentlyContinue } | Where-Object { $_ })
+    }
+    $deleted = 0
+    $freed = [long]0
+    $skipped = 0
+    foreach ($f in $targets) {
+        if ($DryRun) {
+            $deleted++
+            $freed += [long]$f.Length
+            continue
+        }
+        try {
+            $len = [long]$f.Length
+            Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop
+            $deleted++
+            $freed += $len
+        } catch {
+            $skipped++
+        }
+    }
+    return [pscustomobject]@{
+        CacheDir      = $CacheDir
+        DryRun        = [bool]$DryRun
+        DeletedFiles  = $deleted
+        FreedBytes    = $freed
+        FreedMB       = [math]::Round($freed / 1MB, 1)
+        SkippedLocked = $skipped
+        TotalBeforeMB = $summary.TotalMB
+    }
+}

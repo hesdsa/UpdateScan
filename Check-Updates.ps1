@@ -1411,7 +1411,7 @@ try {
         Copy-Item -LiteralPath $jsonReportPath -Destination (Join-Path $ReportRoot 'LatestReport.json') -Force
         $htmlReportPath = Join-Path $runDir 'Report.html'
         $null = Export-USHtmlReport -OutputPath $htmlReportPath -ReportDir $runDir -ReportRoot $ReportRoot `
-            -ExcludeTokens $excludeList -AppUpdates $appUpdates -InstalledTotal $softwareCount -DriverTotal $driverCount
+            -ExcludeTokens $excludeList -AppUpdates $appUpdates -HardwareProfile $systemProfile -InstalledTotal $softwareCount -DriverTotal $driverCount
         Copy-Item -LiteralPath $htmlReportPath -Destination (Join-Path $ReportRoot 'LatestReport.html') -Force
     } catch { }
     # 桌面通知（通知中心；点击打开报告文件夹；失败静默忽略）

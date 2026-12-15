@@ -28,6 +28,7 @@ function Export-USHtmlReport {
         [object[]]$AppUpdates = $null,
         [object[]]$CoverageRows = $null,
         [object[]]$EngineeringSuites = $null,
+        [object]$HardwareProfile = $null,
         [int]$InstalledTotal = -1,
         [int]$DriverTotal = -1
     )
@@ -77,6 +78,38 @@ function Export-USHtmlReport {
         } catch {
             $EngineeringSuites = @()
         }
+    }
+
+    if ($null -eq $HardwareProfile) {
+        try {
+            if (Get-Command Get-USSystemProfile -ErrorAction SilentlyContinue) {
+                $HardwareProfile = Get-USSystemProfile -SkipDrivers
+            }
+        } catch {
+            $HardwareProfile = $null
+        }
+    }
+    $hwCardHtml = ''
+    if ($HardwareProfile) {
+        $hwModel = ConvertTo-USHtmlSafe (('{0} {1}（{2}）' -f $HardwareProfile.Manufacturer, $HardwareProfile.Model, $HardwareProfile.FormFactor).Trim())
+        $hwOs    = ConvertTo-USHtmlSafe (('{0} Build {1}' -f $HardwareProfile.Os, $HardwareProfile.Build).Trim())
+        $hwCpu   = ConvertTo-USHtmlSafe (('{0}（{1} 核 {2} 线程）' -f $HardwareProfile.Cpu, $HardwareProfile.Cores, $HardwareProfile.Threads).Trim())
+        $hwGpu   = ConvertTo-USHtmlSafe ([string]$HardwareProfile.Gpu)
+        $hwMem   = ConvertTo-USHtmlSafe ([string]$HardwareProfile.MemoryGB)
+        $hwDisks = ConvertTo-USHtmlSafe ((@($HardwareProfile.Disks) -join '；'))
+        $hwOem   = ConvertTo-USHtmlSafe ([string]$HardwareProfile.OemTool)
+        $hwOemHref = ConvertTo-USSafeHref ([string]$HardwareProfile.OemUrl)
+        $hwOemCell = if ($hwOemHref) { '<a href="' + $hwOemHref + '" target="_blank" rel="noopener noreferrer">' + $hwOem + '</a>' } else { $hwOem }
+        $hwCardHtml = @"
+  <div class="card">
+    <h2>本机硬件配置与原厂驱动渠道</h2>
+    <div style="font-size:13px;line-height:1.8;">
+      <strong>整机设备：</strong>$hwModel &nbsp;|&nbsp; <strong>操作系统：</strong>$hwOs<br/>
+      <strong>处理器：</strong>$hwCpu &nbsp;|&nbsp; <strong>内存：</strong>$hwMem GB &nbsp;|&nbsp; <strong>显卡：</strong>$hwGpu<br/>
+      <strong>磁盘：</strong>$(if ($hwDisks) { $hwDisks } else { '—' }) &nbsp;|&nbsp; <strong>整机官方更新渠道：</strong>$hwOemCell
+    </div>
+  </div>
+"@
     }
 
     $autoUpdCount = @($AppUpdates | Where-Object { $_.Excluded -ne '是' -and $_.Action -in @('自动升级','自动安装','商店更新') }).Count
@@ -227,6 +260,7 @@ a:hover { text-decoration:underline; }
     <div class="kpi"><div class="lbl">活动驱动条目</div><div class="num">$DriverTotal</div></div>
   </div>
 
+$hwCardHtml
   <div class="card">
     <h2>工业与科研软件保护锁审计</h2>
     <div style="margin-bottom:10px;font-size:13px;">当前生效排除词：$tokensHtml</div>

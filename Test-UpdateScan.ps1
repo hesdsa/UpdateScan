@@ -1544,5 +1544,23 @@ $cliTxt = Get-Content -LiteralPath (Join-Path $root 'Check-Updates.ps1') -Raw -E
 $issTxt = Get-Content -LiteralPath (Join-Path $root 'Packaging\UpdateScan.iss') -Raw -Encoding UTF8
 Assert (($guiTxt -match '\$btnSelSmart') -and ($cliTxt -match '\[switch\]\$Interactive') -and ($issTxt -match '#if FileExists\(CnIsl\)')) 'v3.22 GUI smart selection, CLI -Interactive selectable updates, and Inno Setup ChineseSimplified.isl guard are wired'
 
+# Download cache audit/pruning and Windows HTML Hardware Profile card checks
+$cacheFixture = Join-Path $work 'cache-fixture'
+New-Item -ItemType Directory -Path $cacheFixture -Force | Out-Null
+$oldFile = Join-Path $cacheFixture 'OldInstaller_1.0.exe'
+$newFile = Join-Path $cacheFixture 'FreshInstaller_2.0.exe'
+$lockFile = Join-Path $cacheFixture 'Stale.lock'
+Set-Content -LiteralPath $oldFile -Value ('X' * 4096) -Encoding Ascii
+Set-Content -LiteralPath $newFile -Value ('Y' * 2048) -Encoding Ascii
+Set-Content -LiteralPath $lockFile -Value '' -Encoding Ascii
+(Get-Item -LiteralPath $oldFile).LastWriteTime = (Get-Date).AddDays(-20)
+$cacheSum = Get-USDownloadCacheSummary -CacheDir $cacheFixture -MaxAgeDays 14
+$cacheDry = Clear-USStaleDownloadCache -CacheDir $cacheFixture -MaxAgeDays 14 -DryRun
+$cacheRun = Clear-USStaleDownloadCache -CacheDir $cacheFixture -MaxAgeDays 14
+Assert ($cacheSum.TotalFiles -eq 3 -and $cacheSum.StaleFiles -eq 2 -and $cacheDry.DeletedFiles -eq 2 -and
+    $cacheRun.DeletedFiles -eq 2 -and (-not (Test-Path -LiteralPath $oldFile)) -and
+    (-not (Test-Path -LiteralPath $lockFile)) -and (Test-Path -LiteralPath $newFile)) 'Stale download cache pruner audits and removes >14d installers and .lock sidecars while preserving fresh packages'
+Assert ($htmlContent -match '本机硬件配置与原厂驱动渠道' -and ($guiTxt -match '\$btnCleanCache')) 'Windows HTML report renders Hardware Profile card and GUI Settings exposes download cache cleanup'
+
 Write-Output ('ALL_TESTS_PASSED '+$script:passed)
 Write-Output ('FIXTURES '+$work)
