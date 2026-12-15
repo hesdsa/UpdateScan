@@ -2,7 +2,7 @@
 ; Works seamlessly with UpdateScan v3.17+ Dual-Mode Data Directory (%LOCALAPPDATA%\UpdateScan when installed under Program Files)
 
 #ifndef MyAppVersion
-  #define MyAppVersion "3.21"
+  #define MyAppVersion "3.22"
 #endif
 #define MyAppName "UpdateScan"
 #define MyAppPublisher "UpdateScan Contributors"
@@ -31,7 +31,10 @@ OutputBaseFilename=UpdateScan-Setup-v{#MyAppVersion}
 CloseApplications=yes
 
 [Languages]
-Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+#define CnIsl SourcePath + "Languages\ChineseSimplified.isl"
+#if FileExists(CnIsl)
+Name: "chinesesimplified"; MessagesFile: "{#CnIsl}"
+#endif
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]

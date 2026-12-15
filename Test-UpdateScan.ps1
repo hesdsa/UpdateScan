@@ -111,7 +111,7 @@ $partialWindowsSearch = & $mod {
     try { Invoke-WindowsUpdateScan } catch { $_.Exception.Message }
 }
 Assert ($partialWindowsSearch -match '结果码 3.*0x[0-9A-F]{8}') 'Incomplete Windows Update searches report their result and warning instead of zero updates'
-Assert ((Get-UpdateScanVersion) -eq '3.21') 'Version is 3.21'
+Assert ((Get-UpdateScanVersion) -eq '3.22') 'Version is 3.22'
 Assert ((Compare-Version -A '1.2.3-rc.1' -B '1.2.3-rc.2') -eq -1) 'Pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3-beta.2' -B '1.2.3-beta.11') -eq -1) 'Multi-digit pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3' -B '1.2.3-rc.1') -eq 1) 'Stable version sorts after its pre-release'
@@ -153,7 +153,7 @@ $cliText=Get-Content -LiteralPath $cliPath -Raw
 Assert ($cliText -match 'function Test-AppInstallSucceeded' -and
     $cliText -match '\$appInstallOk\s*=\s*@\(\$appResults\s*\|\s*Where-Object\s*\{\s*Test-AppInstallSucceeded\s+-Result\s+\$_' -and
     $cliText -match '\$succeeded\s*=\s*Test-AppInstallSucceeded\s+-Result\s+\$_') 'CLI success statistics use result Ok instead of installer exit code'
-$cliDirectStart=$cliText.IndexOf('$directItems = @($appUpdates')
+$cliDirectStart=$cliText.IndexOf('$directItems = @(')
 $cliDirectEnd=$cliText.IndexOf('# 常见 winget 失败码',$cliDirectStart)
 $cliDirectText=$(if($cliDirectStart -ge 0 -and $cliDirectEnd -gt $cliDirectStart){$cliText.Substring($cliDirectStart,$cliDirectEnd-$cliDirectStart)}else{''})
 Assert ($cliDirectText -match 'Ok\s*=\s*\[bool\]\$dr\.Ok' -and
@@ -1439,7 +1439,7 @@ $mcpSer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
 $mcpLines = @($mcpStdout -split "`n" | Where-Object { $_.Trim() })
 Assert ($mcpProc.ExitCode -eq 0 -and [string]::IsNullOrEmpty($mcpStderr) -and $mcpLines.Count -eq 6) 'UpdateScan.exe --mcp exits cleanly with zero stderr and keeps notifications silent'
 $rInit = $mcpSer.DeserializeObject($mcpLines[0])
-Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.21') 'MCP initialize negotiates protocol and reports serverInfo'
+Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.22') 'MCP initialize negotiates protocol and reports serverInfo'
 $rTools = $mcpSer.DeserializeObject($mcpLines[1])
 Assert (@($rTools['result']['tools']).Count -eq 7) 'MCP tools/list exposes all 7 read-only UpdateScan tools'
 $rUpdPayload = $mcpSer.DeserializeObject($mcpSer.DeserializeObject($mcpLines[3])['result']['content'][0]['text'])
@@ -1449,11 +1449,11 @@ Assert ($rInstPayload['matched'] -eq 1 -and $rInstPayload['items'][0]['protected
 $rUnknown = $mcpSer.DeserializeObject($mcpLines[5])
 Assert ($rUnknown['error']['code'] -eq -32601) 'MCP returns JSON-RPC -32601 on unknown methods'
 
-# v3.19 modular split, engineering software auto-discovery, and packaging engineering checks
+# v3.22 modular split (6 sub-modules including UpdateScan.Profile.ps1)
 $facadeLineCount = @(Get-Content -LiteralPath (Join-Path $root 'UpdateScan.Shared.psm1')).Count
-$expectedMods = @('UpdateScan.Catalog.ps1','UpdateScan.Installer.ps1','UpdateScan.SystemUpdate.ps1','UpdateScan.PcTools.ps1','UpdateScan.Report.ps1')
+$expectedMods = @('UpdateScan.Catalog.ps1','UpdateScan.Installer.ps1','UpdateScan.SystemUpdate.ps1','UpdateScan.PcTools.ps1','UpdateScan.Report.ps1','UpdateScan.Profile.ps1')
 $existingMods = @($expectedMods | Where-Object { Test-Path -LiteralPath (Join-Path (Join-Path $root 'Modules') $_) })
-Assert ($facadeLineCount -lt 250 -and $existingMods.Count -eq 5) 'Shared module is cleanly split into 5 domain sub-modules behind a lightweight facade'
+Assert ($facadeLineCount -lt 250 -and $existingMods.Count -eq 6) 'Shared module is cleanly split into 6 domain sub-modules behind a lightweight facade'
 
 $engHits = @(Find-USSensitiveEngineeringSoftware -ExcludeTokens @('zemax','autodesk') -Installed @(
     [pscustomobject]@{DisplayName='AutoCAD 2025'; DisplayVersion='25.0'; Publisher='Autodesk, Inc.'; USPackageName='Autodesk.AutoCAD'}
@@ -1522,6 +1522,27 @@ Assert ((Test-Path -LiteralPath (Join-Path $root 'cross-platform\updatescan.py')
 
 $repairTxt = Get-Content -LiteralPath (Join-Path $root 'Repair-UpdateTask.ps1') -Raw -Encoding UTF8
 Assert ($repairTxt -notmatch 'C:\\Users\\\d+') 'No personal user account paths remain in tracked helper scripts'
+
+# v3.22 Hardware Profile, Driver Advisor, GUI Smart Selection, CLI Interactive Mode & Inno Setup Fallback checks
+$mockDrivers = @(
+    [pscustomobject]@{ Device='NVIDIA GeForce RTX 4060'; Provider='NVIDIA'; Kind='真实硬件'; Version='31.0.15.1000'; Date='2020-01-10'; AgeDays=2100; DateValid=$true; Virtual=$false; HealthStatus='正常'; AgeLabel='过旧 (>5年)' }
+    [pscustomobject]@{ Device='Intel Wi-Fi 6E AX211'; Provider='Intel Corporation'; Kind='真实硬件'; Version='23.10.0.8'; Date='2026-06-01'; AgeDays=180; DateValid=$true; Virtual=$false; HealthStatus='正常'; AgeLabel='较新' }
+    [pscustomobject]@{ Device='Realtek High Definition Audio'; Provider='Realtek'; Kind='真实硬件'; Version='6.0.9000.1'; Date='2022-05-01'; AgeDays=1400; DateValid=$true; Virtual=$false; HealthStatus='错误 (Code 43)'; AgeLabel='偏旧' }
+    [pscustomobject]@{ Device='Microsoft Basic Display Adapter'; Provider='Microsoft'; Kind='真实硬件'; Version='10.0'; Date='2006-06-21'; AgeDays=7000; DateValid=$true; Virtual=$true; HealthStatus='正常'; AgeLabel='正常' }
+)
+$drvAdv = @(Get-USDriverAdvisor -Drivers $mockDrivers)
+$nvAdv = $drvAdv | Where-Object { $_.Vendor -eq 'NVIDIA' } | Select-Object -First 1
+$rtAdv = $drvAdv | Where-Object { $_.Vendor -eq 'Realtek' } | Select-Object -First 1
+Assert ($drvAdv.Count -eq 3 -and $nvAdv.Priority -eq '建议更新' -and $nvAdv.Url -like 'https://www.nvidia.com/*' -and $rtAdv.Priority -eq '建议更新' -and $rtAdv.Errors -eq 1) 'Driver advisor summarizes real hardware drivers, flags stale/error devices, and maps official vendor channels'
+
+$sysProf = Get-USSystemProfile -Drivers $mockDrivers
+$sysTxt = Format-USSystemProfileText -Profile $sysProf
+Assert ($sysProf.MemoryGB -gt 0 -and $sysProf.Cpu -ne '-' -and $sysProf.DriverErrors -eq 1 -and ($sysTxt -match '整机：') -and ($sysTxt -match '处理器：')) 'System profile auto-detects hardware configuration and formats readable summary'
+
+$guiTxt = Get-Content -LiteralPath (Join-Path $root 'UpdateScanGUI.ps1') -Raw -Encoding UTF8
+$cliTxt = Get-Content -LiteralPath (Join-Path $root 'Check-Updates.ps1') -Raw -Encoding UTF8
+$issTxt = Get-Content -LiteralPath (Join-Path $root 'Packaging\UpdateScan.iss') -Raw -Encoding UTF8
+Assert (($guiTxt -match '\$btnSelSmart') -and ($cliTxt -match '\[switch\]\$Interactive') -and ($issTxt -match '#if FileExists\(CnIsl\)')) 'v3.22 GUI smart selection, CLI -Interactive selectable updates, and Inno Setup ChineseSimplified.isl guard are wired'
 
 Write-Output ('ALL_TESTS_PASSED '+$script:passed)
 Write-Output ('FIXTURES '+$work)

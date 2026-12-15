@@ -72,7 +72,7 @@ function Get-TaskBrief {
 }
 
 function Invoke-Scan {
-    param([switch]$Install)
+    param([switch]$Install, [switch]$Interactive)
     if (-not (Test-Path $enginePath)) {
         Write-Host ("找不到引擎脚本: {0}" -f $enginePath) -ForegroundColor Red
         return
@@ -86,6 +86,15 @@ function Invoke-Scan {
             Write-Host '安装流程已结束（结果窗口已关闭，详情见最新报告）。' -ForegroundColor Green
         } catch {
             Write-Host '已取消（需要管理员授权）。' -ForegroundColor Yellow
+        }
+    } elseif ($Interactive) {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $enginePath -Interactive
+        $code = $LASTEXITCODE
+        Write-Host ''
+        switch ($code) {
+            0     { Write-Host '交互扫描完成：没有发现可用更新。' -ForegroundColor Green }
+            1     { Write-Host '交互扫描完成：结果已保存到报告目录。' -ForegroundColor Yellow }
+            default { Write-Host ('交互扫描完成但有错误（退出码 {0}），详见报告目录中的 Scan.log。' -f $code) -ForegroundColor Red }
         }
     } else {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $enginePath
@@ -173,6 +182,8 @@ while ($true) {
     Write-Host '  9. 设置不更新的软件（排除关键词，如 zemax;cad）'
     Write-Host ' 10. 查看最新扫描摘要'
     Write-Host ' 11. 查看最近 14 天更新趋势'
+    Write-Host ' 12. 扫描并自选要更新的项目（推荐：先看配置与清单再按编号勾选）'
+    Write-Host ' 13. 查看本机电脑配置与驱动原厂通道画像'
     Write-Host '  0. 退出'
     Write-Host ''
     $choice = (Read-Host '请输入编号后回车').Trim()
@@ -250,6 +261,16 @@ while ($true) {
                     Format-Table 时间, 待升应用, Win更新, 组件待更, 需重启, 执行安装, 耗时秒, 有错误 -AutoSize | Out-String -Width 120 | Write-Host
             } else {
                 Write-Host '还没有历史记录，跑一次扫描（菜单 1）后生成。' -ForegroundColor Yellow
+            }
+        }
+        '12' { Invoke-Scan -Interactive }
+        '13' {
+            Write-Host ''
+            if (Get-Command Get-USSystemProfile -ErrorAction SilentlyContinue) {
+                $prof = Get-USSystemProfile
+                Write-Host (Format-USSystemProfileText -Profile $prof) -ForegroundColor Cyan
+            } else {
+                Write-Host '未加载硬件画像模块。' -ForegroundColor Yellow
             }
         }
         '0' { return }

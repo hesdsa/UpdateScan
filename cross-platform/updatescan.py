@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-UpdateScan Cross-Platform Engine (macOS, Linux, and Windows CLI/Web/MCP) — v3.21
+UpdateScan Cross-Platform Engine (macOS, Linux, and Windows CLI/Web/MCP) — v3.22
 Zero third-party dependencies (100% Python 3.8+ Standard Library).
 
 Capabilities:
+  - Hardware & Driver Auto-Detection: CPU, RAM, GPU, Disk capacity, OS/Kernel, macOS kexts / Linux kernel modules
   - macOS: Homebrew (Formulae + Casks), Mac App Store (`mas`), `/Applications/*.app` Info.plist, `softwareupdate`, Brewfile bundle
   - Linux: APT/dpkg, DNF/RPM, Pacman, Flatpak, Snap, AppImage discovery, shell bundle restore script
-  - Windows: WinGet upgrade parser & seamlessinterop with native UpdateScan PowerShell/C# engine
-  - Shared: Concurrent `appdb.json` official publisher live verification, 16-suite Engineering Software Protection Lock,
-            Schema v1 `ScanReport.json`, Single-file Dark/Light `Report.html`, Multi-OS Fleet Compliance Dashboard (`--fleet-merge`),
-            Local Browser GUI (`--web`), and Native Read-Only MCP Stdio Server (`--mcp`).
+  - Windows: WinGet upgrade parser & seamless interop with native UpdateScan PowerShell/C# engine
+  - Interactive Selectable Upgrades (`-i` / `--interactive` & `--web` checkboxes), Concurrent `appdb.json` official publisher live verification,
+    16-suite Engineering Software Protection Lock, Schema v1 `ScanReport.json`, Single-file Dark/Light `Report.html`,
+    Multi-OS Fleet Compliance Dashboard (`--fleet-merge`), Local Browser GUI (`--web`), and Native Read-Only MCP Stdio Server (`--mcp`).
 """
 
 from __future__ import annotations
@@ -36,7 +37,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-UPDATESCAN_VERSION = "3.21"
+UPDATESCAN_VERSION = "3.22"
 DEFAULT_EXCLUDES = ["zemax", "autodesk", "autocad", "cad"]
 
 ENGINEERING_PRESETS: List[Dict[str, str]] = [
@@ -617,6 +618,221 @@ def discover_package_manager_updates(installed: List[Dict[str, str]]) -> List[Di
 
 
 # ==============================================================================
+# Cross-Platform Hardware Profile, Driver Summary & Interactive Selection (v3.22)
+# ==============================================================================
+
+def detect_hardware_profile() -> Dict[str, Any]:
+    """Detect local CPU, RAM, GPU, Disk, and OS/Host configuration using zero external dependencies."""
+    cpu = platform.processor() or platform.machine() or "-"
+    cores = os.cpu_count() or 0
+    mem_gb = 0.0
+    gpu = "-"
+    model = "-"
+    disks: List[str] = []
+
+    try:
+        root_path = Path.home().anchor or "/"
+        du = shutil.disk_usage(root_path)
+        disks.append(f"{root_path} {round(du.free / (1024**3), 1)}/{round(du.total / (1024**3), 1)} GB free")
+    except Exception:
+        pass
+
+    if sys.platform == "darwin":
+        rc, out, _ = run_cmd(["sysctl", "-n", "machdep.cpu.brand_string"], timeout=5)
+        if rc == 0 and out.strip():
+            cpu = out.strip()
+        rc, out, _ = run_cmd(["sysctl", "-n", "hw.memsize"], timeout=5)
+        if rc == 0 and out.strip().isdigit():
+            mem_gb = round(int(out.strip()) / (1024**3), 1)
+        rc, out, _ = run_cmd(["sysctl", "-n", "hw.model"], timeout=5)
+        if rc == 0 and out.strip():
+            model = out.strip()
+        rc, out, _ = run_cmd(["system_profiler", "SPDisplaysDataType", "-json"], timeout=10)
+        if rc == 0 and out.strip():
+            try:
+                sp = json.loads(out)
+                names = [str(g.get("sppci_model", "")).strip() for g in sp.get("SPDisplaysDataType", []) if g.get("sppci_model")]
+                if names:
+                    gpu = "; ".join(names)
+            except Exception:
+                pass
+    elif sys.platform.startswith("linux"):
+        cpuinfo = Path("/proc/cpuinfo")
+        if cpuinfo.is_file():
+            for line in cpuinfo.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.lower().startswith("model name") and ":" in line:
+                    cpu = line.split(":", 1)[1].strip()
+                    break
+        meminfo = Path("/proc/meminfo")
+        if meminfo.is_file():
+            for line in meminfo.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.startswith("MemTotal:"):
+                    parts = line.split()
+                    if len(parts) >= 2 and parts[1].isdigit():
+                        mem_gb = round(int(parts[1]) / (1024 * 1024), 1)
+                    break
+        prod = Path("/sys/class/dmi/id/product_name")
+        vend = Path("/sys/class/dmi/id/sys_vendor")
+        if prod.is_file():
+            v_txt = vend.read_text(encoding="utf-8", errors="replace").strip() if vend.is_file() else ""
+            p_txt = prod.read_text(encoding="utf-8", errors="replace").strip()
+            model = f"{v_txt} {p_txt}".strip() or "-"
+        if shutil.which("lspci"):
+            rc, out, _ = run_cmd(["lspci"], timeout=8)
+            if rc == 0:
+                gpus = [
+                    line.split(":", 2)[-1].strip()
+                    for line in out.splitlines()
+                    if re.search(r"\b(VGA compatible controller|3D controller|Display controller)\b", line, flags=re.IGNORECASE)
+                ]
+                if gpus:
+                    gpu = "; ".join(gpus)
+    else:
+        try:
+            import ctypes
+
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            stat = MEMORYSTATUSEX()
+            stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+                mem_gb = round(stat.ullTotalPhys / (1024**3), 1)
+        except Exception:
+            pass
+
+    return {
+        "ComputerName": socket.gethostname(),
+        "Platform": sys.platform,
+        "OSRelease": f"{platform.system()} {platform.release()} ({platform.machine()})",
+        "Model": model,
+        "Cpu": cpu,
+        "CpuThreads": cores,
+        "MemoryGB": mem_gb,
+        "Gpu": gpu,
+        "DiskSummary": " | ".join(disks) if disks else "-",
+    }
+
+
+def detect_driver_summary() -> Dict[str, Any]:
+    if sys.platform.startswith("linux") and Path("/proc/modules").is_file():
+        lines = [ln.strip() for ln in Path("/proc/modules").read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+        return {"Platform": "linux", "LoadedDriverModules": len(lines), "Channel": "OS Kernel / fwupd / Distribution Packages"}
+    if sys.platform == "darwin":
+        rc, out, _ = run_cmd(["kextstat"], timeout=8)
+        cnt = max(0, len(out.splitlines()) - 1) if rc == 0 and out.strip() else 0
+        return {"Platform": "darwin", "LoadedDriverModules": cnt, "Channel": "macOS softwareupdate / Apple System Extensions"}
+    return {"Platform": sys.platform, "LoadedDriverModules": 0, "Channel": "Windows Update & OEM/Hardware Vendor Channels"}
+
+
+def parse_selection_indices(raw: str, max_count: int) -> List[int]:
+    """Parse user selection like 'A', '1,3', '1-3' into sorted 0-based indices."""
+    s = (raw or "").strip()
+    if not s or re.match(r"^(q|quit|n|no|0)$", s, flags=re.IGNORECASE):
+        return []
+    if re.match(r"^(a|all)$", s, flags=re.IGNORECASE):
+        return list(range(max_count))
+    picked = set()
+    for tok in re.split(r"[,\s，;；]+", s):
+        m = re.match(r"^(\d+)-(\d+)$", tok)
+        if m:
+            a, b = int(m.group(1)), int(m.group(2))
+            if a > b:
+                a, b = b, a
+            for n in range(a, b + 1):
+                if 1 <= n <= max_count:
+                    picked.add(n - 1)
+        elif tok.isdigit():
+            n = int(tok)
+            if 1 <= n <= max_count:
+                picked.add(n - 1)
+    return sorted(picked)
+
+
+def build_upgrade_command(item: Dict[str, Any]) -> Optional[List[str]]:
+    src = str(item.get("Source", "")).lower()
+    pkg = str(item.get("PackageId") or item.get("Id") or "").strip()
+    if not pkg:
+        return None
+    if "homebrew cask" in src:
+        return ["brew", "upgrade", "--cask", pkg]
+    if "homebrew" in src:
+        return ["brew", "upgrade", pkg]
+    if "mac app store" in src:
+        return ["mas", "upgrade", pkg]
+    if "apt" in src:
+        return ["sudo", "apt-get", "install", "--only-upgrade", "-y", pkg]
+    if "dnf" in src:
+        return ["sudo", "dnf", "upgrade", "-y", pkg]
+    if "pacman" in src:
+        return ["sudo", "pacman", "-S", "--noconfirm", pkg]
+    if "flatpak" in src:
+        return ["flatpak", "update", "-y", pkg]
+    if "snap" in src:
+        return ["sudo", "snap", "refresh", pkg]
+    if "winget" in src:
+        return ["winget", "upgrade", "--id", pkg, "--exact", "--accept-package-agreements", "--accept-source-agreements"]
+    return None
+
+
+def run_interactive_upgrade_flow(report: Dict[str, Any]) -> int:
+    hw = report.get("Hardware") or {}
+    drv = report.get("DriverSummary") or {}
+    print(f"\n=== UpdateScan v{UPDATESCAN_VERSION} 本机配置与更新清单 ===")
+    print(f"设备 / 系统 : {hw.get('ComputerName', '-')} | {hw.get('OSRelease', '-')}")
+    print(f"CPU / 内存  : {hw.get('Cpu', '-')} ({hw.get('CpuThreads', 0)} 线程) | {hw.get('MemoryGB', 0)} GB RAM")
+    print(f"显卡 / 磁盘 : {hw.get('Gpu', '-')} | {hw.get('DiskSummary', '-')}")
+    print(f"驱动与内核  : 已加载模块 {drv.get('LoadedDriverModules', 0)} 项 · 渠道: {drv.get('Channel', '-')}")
+
+    selectable = [
+        u for u in (report.get("AppUpdates") or [])
+        if str(u.get("Excluded", "")) != "是" and u.get("Action") in ("自动升级", "自动安装", "商店更新")
+    ]
+    if not selectable:
+        print("\n未发现可自动勾选更新的软件（受保护或仅手动项见报告）。")
+        return 0
+
+    print("\n--- 可选更新项（按编号勾选） ---")
+    for idx, u in enumerate(selectable, 1):
+        print(f"  [{idx:2d}] [推荐] {u.get('Name', ''):<28} {u.get('CurrentVersion', '')} -> {u.get('AvailableVersion', '')}  ({u.get('Source', '')})")
+    print("--------------------------------")
+    try:
+        choice = input("请输入要更新的编号（如 1,3 或 1-3），输入 A 更新全部推荐项，直接回车或 Q 跳过: ").strip()
+    except (EOFError, KeyboardInterrupt):
+        return 0
+    indices = parse_selection_indices(choice, len(selectable))
+    if not indices:
+        print("已跳过安装，仅保留扫描报告。")
+        return 0
+
+    failed = 0
+    for i in indices:
+        item = selectable[i]
+        cmd = build_upgrade_command(item)
+        if not cmd:
+            print(f"[跳过] {item.get('Name')} 暂无自动升级命令，请手动更新。")
+            continue
+        print(f"\n>>> 正在更新 {item.get('Name')} ({' '.join(cmd)}) ...")
+        rc, out, err = run_cmd(cmd, timeout=600)
+        if rc == 0:
+            print(f"[成功] {item.get('Name')} 更新完成。")
+        else:
+            failed += 1
+            print(f"[失败] {item.get('Name')} 退出码 {rc}: {(err or out).strip()[:240]}")
+    return 1 if failed else 0
+
+
+# ==============================================================================
 # Shared `appdb.json` Official Publisher Verification & Engineering Audit
 # ==============================================================================
 
@@ -808,6 +1024,8 @@ def run_cross_platform_scan(check_publishers: bool = True) -> Dict[str, Any]:
         u["Excluded"] = "是" if excl else "否"
 
     eng_suites = detect_sensitive_engineering_software(installed, tokens)
+    hw_profile = detect_hardware_profile()
+    drv_summary = detect_driver_summary()
     elapsed = round((dt.datetime.now() - start_ts).total_seconds(), 2)
     stamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M%S")
     batch_dir = report_root / stamp
@@ -831,6 +1049,8 @@ def run_cross_platform_scan(check_publishers: bool = True) -> Dict[str, Any]:
         "InstallExecuted": False,
         "InstallBlocked": False,
         "ExcludedKeywords": tokens,
+        "Hardware": hw_profile,
+        "DriverSummary": drv_summary,
         "Counts": {
             "InstalledTotal": len(installed),
             "AppCandidates": len(pm_updates),
@@ -887,23 +1107,44 @@ def render_html_report(report: Dict[str, Any], output_path: Path) -> Path:
         eng_rows.append('<tr><td colspan="5" class="muted">No license-sensitive engineering/CAD suites detected on this node.</td></tr>')
 
     upd_rows: List[str] = []
-    for u in report.get("AppUpdates") or []:
+    for idx, u in enumerate(report.get("AppUpdates") or [], 1):
         is_excl = str(u.get("Excluded", "")) == "是"
+        is_auto = (not is_excl) and (u.get("Action") in ("自动升级", "自动安装", "商店更新"))
         act = "Protected (Locked)" if is_excl else str(u.get("Action", ""))
-        cls = "mut" if is_excl else ("ok" if u.get("Action") in ("自动升级", "自动安装", "商店更新") else "warn")
+        cls = "mut" if is_excl else ("ok" if is_auto else "warn")
         href = _safe_href(str(u.get("Url", "")))
         nm = esc(str(u.get("Name", "")))
         if href:
             nm = f'<a href="{href}" target="_blank" rel="noopener noreferrer">{nm}</a>'
+        cmd = build_upgrade_command(u) if is_auto else None
+        cmd_str = esc(" ".join(cmd)) if cmd else ""
+        chk = (
+            f'<input type="checkbox" class="upd-chk" data-rec="1" data-cmd="{cmd_str}" checked />'
+            if is_auto
+            else '<input type="checkbox" class="upd-chk" disabled />'
+        )
         upd_rows.append(
-            f"<tr><td>{nm}</td><td class='mono'>{esc(str(u.get('CurrentVersion', '')))}</td>"
+            f"<tr><td>{chk}</td><td>{nm}</td><td class='mono'>{esc(str(u.get('CurrentVersion', '')))}</td>"
             f"<td class='mono'>{esc(str(u.get('AvailableVersion', '')))}</td>"
             f"<td>{esc(str(u.get('Source', '')))}</td>"
             f"<td><span class='badge {cls}'>{esc(act)}</span></td>"
             f"<td class='muted'>{esc(str(u.get('Note', '')))}</td></tr>"
         )
     if not upd_rows:
-        upd_rows.append('<tr><td colspan="6" class="muted">All tracked packages are up to date.</td></tr>')
+        upd_rows.append('<tr><td colspan="7" class="muted">All tracked packages are up to date.</td></tr>')
+
+    hw = report.get("Hardware") or {}
+    drv = report.get("DriverSummary") or {}
+    hw_html = (
+        f"<div class='card'><h2 style='margin:0 0 8px 0;font-size:16px;'>Hardware &amp; Driver Profile</h2>"
+        f"<div style='font-size:13px;line-height:1.7'>"
+        f"<strong>CPU:</strong> {esc(str(hw.get('Cpu', '-')))} ({int(hw.get('CpuThreads', 0))} threads) &nbsp;|&nbsp; "
+        f"<strong>RAM:</strong> {esc(str(hw.get('MemoryGB', 0)))} GB &nbsp;|&nbsp; "
+        f"<strong>GPU:</strong> {esc(str(hw.get('Gpu', '-')))}<br/>"
+        f"<strong>Disk:</strong> {esc(str(hw.get('DiskSummary', '-')))} &nbsp;|&nbsp; "
+        f"<strong>Drivers / Kernel:</strong> {int(drv.get('LoadedDriverModules', 0))} modules ({esc(str(drv.get('Channel', '-')))})"
+        f"</div></div>"
+    )
 
     doc = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -936,6 +1177,7 @@ a{{color:var(--acc);text-decoration:none}}
     <div class="kpi"><div class="l">Manual / Confirm</div><div class="n">{int(counts.get('ManualOrConfirm', 0))}</div></div>
     <div class="kpi"><div class="l">Protected (Excluded)</div><div class="n">{int(counts.get('Excluded', 0))}</div></div>
   </div>
+  {hw_html}
   <div class="card">
     <h2 style="margin:0 0 10px 0;font-size:16px;">Engineering & Scientific Software Lock Audit</h2>
     <div style="margin-bottom:10px;font-size:13px;">Active Lock Tokens: {' '.join(tokens) or 'None'}</div>
@@ -943,11 +1185,26 @@ a{{color:var(--acc);text-decoration:none}}
     <tbody>{''.join(eng_rows)}</tbody></table>
   </div>
   <div class="card">
-    <h2 style="margin:0 0 10px 0;font-size:16px;">Available Updates ({len(report.get('AppUpdates') or [])})</h2>
-    <table><thead><tr><th>Software</th><th>Current</th><th>Target</th><th>Source</th><th>Status</th><th>Notes</th></tr></thead>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:16px;">Available Updates ({len(report.get('AppUpdates') or [])})</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" onclick="selMode('rec')" style="padding:4px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer;">推荐勾选</button>
+        <button type="button" onclick="selMode('none')" style="padding:4px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer;">清空</button>
+        <button type="button" onclick="copyCmds()" style="padding:4px 10px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;">复制已选更新命令</button>
+      </div>
+    </div>
+    <table><thead><tr><th style="width:32px;">选</th><th>Software</th><th>Current</th><th>Target</th><th>Source</th><th>Status</th><th>Notes</th></tr></thead>
     <tbody>{''.join(upd_rows)}</tbody></table>
+    <pre id="selCmdBox" class="mono" style="margin-top:10px;padding:10px;border-radius:8px;background:var(--bg);font-size:12px;overflow-x:auto;display:none;"></pre>
   </div>
 </div>
+<script>
+function selMode(m){{document.querySelectorAll('.upd-chk:not(:disabled)').forEach(c=>{{c.checked=(m==='rec');}});refreshCmds();}}
+function refreshCmds(){{var cmds=[];document.querySelectorAll('.upd-chk:checked').forEach(c=>{{if(c.dataset.cmd)cmds.push(c.dataset.cmd);}});var b=document.getElementById('selCmdBox');if(cmds.length){{b.style.display='block';b.textContent=cmds.join('\\n');}}else{{b.style.display='none';b.textContent='';}}}}
+function copyCmds(){{refreshCmds();var t=document.getElementById('selCmdBox').textContent;if(!t){{alert('当前未勾选可执行命令的更新项');return;}}if(navigator.clipboard){{navigator.clipboard.writeText(t).then(()=>alert('已复制 '+t.split('\\n').length+' 条更新命令'));}}else{{alert(t);}}}}
+document.addEventListener('change',e=>{{if(e.target&&e.target.classList.contains('upd-chk'))refreshCmds();}});
+refreshCmds();
+</script>
 </body>
 </html>"""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -983,6 +1240,8 @@ def export_cross_platform_bundle(output_dir: Path, installed: Optional[List[Dict
         "ExportedAt": iso_now(),
         "SourceComputer": socket.gethostname(),
         "ExcludedKeywords": tokens,
+        "Hardware": hw_profile,
+        "DriverSummary": drv_summary,
         "Counts": {"AutoRestorable": len(auto_apps), "ProtectedEngineering": len(protected_apps)},
         "AutoRestorableApps": auto_apps,
         "ProtectedEngineering": protected_apps,
@@ -1208,6 +1467,7 @@ def dispatch_mcp_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             "updateScanVersion": UPDATESCAN_VERSION,
             "platform": sys.platform,
             "osRelease": f"{platform.system()} {platform.release()}",
+            "hardwareProfile": detect_hardware_profile(),
             "dataDirectory": str(data_dir),
             "reportRoot": str(report_root),
             "excludedKeywords": tokens,
@@ -1435,6 +1695,7 @@ def build_cli_parser() -> argparse.ArgumentParser:
     p.add_argument("--mcp", action="store_true", help="Start read-only Model Context Protocol (MCP) server over stdio")
     p.add_argument("--web", action="store_true", help="Launch local loopback Web GUI dashboard (macOS / Linux / Windows)")
     p.add_argument("--port", type=int, default=0, help="Loopback port for --web (0 = auto)")
+    p.add_argument("-i", "--interactive", action="store_true", help="Detect hardware, software, drivers and interactively select updates to install")
     p.add_argument("--json", action="store_true", help="Print ScanReport.json to stdout")
     p.add_argument("--no-publisher", action="store_true", help="Skip live official publisher HTTP checks")
     p.add_argument("--export-bundle", metavar="DIR", help="Export cross-platform software bundle (Brewfile / restore-bundle.sh / JSON)")
@@ -1463,11 +1724,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     rep = run_cross_platform_scan(check_publishers=not args.no_publisher)
     if args.output:
         render_html_report(rep, Path(args.output))
+    if args.interactive:
+        return run_interactive_upgrade_flow(rep)
     if args.json:
         print(json.dumps(rep, ensure_ascii=False, indent=2))
     else:
         c = rep["Counts"]
+        hw = rep.get("Hardware") or {}
         print(f"=== UpdateScan v{UPDATESCAN_VERSION} ({rep['OSRelease']}) ===")
+        print(f"Hardware Profile   : {hw.get('Cpu', '-')} | {hw.get('MemoryGB', 0)} GB RAM | GPU: {hw.get('Gpu', '-')}")
         print(f"Installed Software : {c['InstalledTotal']}")
         print(f"Update Candidates  : {c['AppCandidates']} (Auto: {c['AutoUpgradable']} | Confirm: {c['ManualOrConfirm']} | Locked: {c['Excluded']})")
         print(f"Engineering Suites : {c['EngineeringSuitesDetected']} detected ({c['EngineeringSuitesUnprotected']} unlocked)")

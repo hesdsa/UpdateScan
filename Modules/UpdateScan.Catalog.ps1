@@ -2,7 +2,7 @@
 # UpdateScan 子模块 1/4：软件清单枚举、WinGet/Store/官网并发版本源查询、本地发布清单嗅探与双源合并
 $script:WingetJsonUnsupported = $true
 # ---------------- 版本 ----------------
-function Get-UpdateScanVersion { return '3.21' }
+function Get-UpdateScanVersion { return '3.22' }
 
 function Resolve-USAppDbCachePath {
     param([string]$DbPath)

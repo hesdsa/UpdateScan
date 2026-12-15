@@ -1,8 +1,9 @@
-# UpdateScan v3.21（Windows · macOS · Linux 跨平台更新核验与工程保护管家）
+# UpdateScan v3.22（Windows · macOS · Linux 跨平台硬件/软件/驱动自动检测与更新管家）
 
 **简体中文** | [English](./README.en.md) | [商业版与 Open-Core 版本矩阵](./COMMERCIAL.md) | [安全架构与漏洞披露](./SECURITY.md) | [贡献指南](./CONTRIBUTING.md)
 
 全平台（**Windows / macOS / Linux**）软件资产盘点、官方源交叉核验、**16 类工业/科研软件保护锁** 与 **原生 MCP AI 接口** 工具箱：
+- **自动配置画像与智能勾选（v3.22 新增）**：打开即 1 秒内自动检测安装者电脑的 **CPU/核数、内存、显卡、磁盘、主板/BIOS、已装软件与驱动健康**，扫描后自动预勾选官方核实的安全更新项，支持 GUI「推荐勾选」、Windows CLI `-Interactive` 与 macOS/Linux `-i` 交互式按编号勾选更新，以及 `--web` 网页版复选框与命令生成
 - **Windows 原生版**：零黑窗 `UpdateScan.exe` 图形界面 + PowerShell 5.1 引擎（`WinGet` / `Microsoft Store` / `Windows Update COM` / `PnP 驱动` / 数字签名与版本回验 / `PCTools` PC 助手）
 - **macOS 原生版**（`cross-platform/updatescan.py`，零第三方依赖）：支持 `Homebrew`（Formulae & Casks）、`Mac App Store`（`mas`）、`/Applications/*.app` `Info.plist` 扫描、`Brewfile` 装机束导出、`--web` 本地控制台与 `--mcp` 服务
 - **Linux 原生版**（`cross-platform/updatescan.py`，零第三方依赖）：支持 `APT/dpkg`、`DNF/RPM`、`Pacman`、`Flatpak`、`Snap`、`AppImage` 扫描、`restore-bundle.sh` 装机束导出、`--web` 本地控制台与 `--mcp` 服务

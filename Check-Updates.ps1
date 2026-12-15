@@ -23,6 +23,7 @@
 
 .EXAMPLE
     .\Check-Updates.ps1                     # 仅检查并生成报告
+    .\Check-Updates.ps1 -Interactive        # 扫描电脑配置、软件、驱动后，按编号交互勾选要更新的项目
     .\Check-Updates.ps1 -Install            # 检查并自动安装更新（需管理员）
     .\Check-Updates.ps1 -CleanJunk          # 检查并顺带清理常规垃圾文件
     .\Check-Updates.ps1 -SkipWindowsUpdate  # 跳过 Windows 更新检查
@@ -31,6 +32,7 @@
 [CmdletBinding()]
 param(
     [switch]$Install,
+    [switch]$Interactive,
     [switch]$SkipWinget,
     [switch]$SkipWindowsUpdate,
     [switch]$SkipDriverInventory,
@@ -452,6 +454,16 @@ try {
         $wuStart  = Get-Date
     }
 
+    # ---------------- 0. 本机电脑配置画像（硬件 + OEM 更新通道） ----------------
+    Write-Section '[0/6] 本机电脑配置检测'
+    $systemProfile = $null
+    try {
+        $systemProfile = Get-USSystemProfile -SkipDrivers
+        Write-Host (Format-USSystemProfileText -Profile $systemProfile)
+    } catch {
+        Write-Host ('[提示] 本机配置检测异常: ' + $_.Exception.Message) -ForegroundColor DarkYellow
+    }
+
     # ---------------- 1. 已安装软件清单 ----------------
     Write-Section '[1/6] 已安装软件清单（注册表 + Store + 便携）'
     # 与图形界面共用模块枚举：4 个注册表视图 + Store 包 + 便携目录候选。
@@ -652,8 +664,58 @@ try {
             }
             Export-SafeCsv $appUpdates $appUpdCsv
 
-            # 可选：并发升级全部可升级应用（多路 winget 同时下载，默认 4 路；排除项不升级）
-            if ($Install -and ($autoCount + $directCount + $storeCount) -gt 0) {
+            # 可选：交互式勾选（-Interactive）或全自动升级（-Install）
+            $installCandidates = @($appUpdates)
+            $runAppInstall = [bool]$Install
+            if ($Interactive -and -not $Install -and ($autoCount + $directCount + $storeCount) -gt 0) {
+                $selectableApps = @($appUpdates | Where-Object {
+                    $_.Excluded -ne '是' -and
+                    $_.Action -in @('自动升级', '自动安装', '商店更新') -and
+                    -not ($_.Id -and $skipMap.ContainsKey([string]$_.Id))
+                })
+                if ($selectableApps.Count -gt 0) {
+                    Write-Host ''
+                    Write-Host '================  可更新选项（交互勾选）  ================' -ForegroundColor Cyan
+                    for ($idx = 0; $idx -lt $selectableApps.Count; $idx++) {
+                        $it = $selectableApps[$idx]
+                        $avail = if ($it.AvailableVersion) { $it.AvailableVersion } else { $it.CatalogVersion }
+                        Write-Host ('  [{0,2}] [推荐] {1,-30} {2} -> {3}  ({4})' -f ($idx + 1), $it.Name, $it.CurrentVersion, $avail, $it.Action)
+                    }
+                    Write-Host '----------------------------------------------------------'
+                    Write-Host '请输入要更新的编号（如 1,3 或 1-3），输入 A 更新全部推荐项，直接回车或输入 Q 仅生成报告：' -ForegroundColor Yellow
+                    $selInput = ''
+                    try { $selInput = (Read-Host '选择').Trim() } catch { $selInput = '' }
+                    if ($selInput -match '^(?i)(a|all)$') {
+                        $installCandidates = @($selectableApps)
+                        $runAppInstall = $true
+                    } elseif ($selInput -and $selInput -notmatch '^(?i)(q|quit|n|no|0)$') {
+                        $pickedIdx = New-Object System.Collections.Generic.HashSet[int]
+                        foreach ($tok in ($selInput -split '[,\s，;；]+')) {
+                            if ($tok -match '^(\d+)-(\d+)$') {
+                                $s = [int]$Matches[1]; $e = [int]$Matches[2]
+                                if ($s -gt $e) { $tmp = $s; $s = $e; $e = $tmp }
+                                for ($n = $s; $n -le $e; $n++) {
+                                    if ($n -ge 1 -and $n -le $selectableApps.Count) { [void]$pickedIdx.Add($n - 1) }
+                                }
+                            } elseif ($tok -match '^\d+$') {
+                                $n = [int]$tok
+                                if ($n -ge 1 -and $n -le $selectableApps.Count) { [void]$pickedIdx.Add($n - 1) }
+                            }
+                        }
+                        if ($pickedIdx.Count -gt 0) {
+                            $installCandidates = @($pickedIdx | Sort-Object | ForEach-Object { $selectableApps[$_] })
+                            $runAppInstall = $true
+                            Write-Host ('已勾选 {0} 项准备更新。' -f $installCandidates.Count) -ForegroundColor Green
+                        } else {
+                            Write-Host '未匹配到有效编号，本次跳过安装。' -ForegroundColor DarkYellow
+                        }
+                    } else {
+                        Write-Host '已跳过安装，仅保存扫描报告。' -ForegroundColor DarkGray
+                    }
+                }
+            }
+
+            if ($runAppInstall -and $installCandidates.Count -gt 0) {
                 Write-Host ''
                 # Windows/驱动与应用安装必须串行。这里只等待前面已启动的 WU 后台
                 # 搜索/安装完成，搜索仍与软件清单、winget 检查并行，不损失主要性能。
@@ -783,7 +845,7 @@ try {
 
                 $appResults = @()
                 $wingetQueue = New-Object System.Collections.Generic.List[object]
-                foreach ($pkg in @($appUpdates | Where-Object { $_.Excluded -ne '是' -and $_.Action -eq '自动升级' })) {
+                foreach ($pkg in @($installCandidates | Where-Object { $_.Excluded -ne '是' -and $_.Action -eq '自动升级' })) {
                     if (-not $pkg.Id -or $pkg.Id -match '[\s]' -or $pkg.Id -like 'domestic:*') { continue }
                     if ($skipMap.ContainsKey($pkg.Id)) {
                         Write-Host ("  [自动跳过] {0}（{1}，至 {2}）" -f $pkg.Name, $skipMap[$pkg.Id].Reason, $skipMap[$pkg.Id].Exp) -ForegroundColor DarkYellow
@@ -890,7 +952,7 @@ try {
                 # 这些包在 ARP 里的 ID 不是 winget 包，upgrade 清单里根本没有它们；
                 # 但它们都有官方安装包直链，下载后静默安装 + 回验版本，效果与自动升级一致。
                 # 串行执行：安装器之间会互相排队（MSI 尤其），并发只会互相抢锁报 1618。
-                $directItems = @($appUpdates | Where-Object { $_.Excluded -ne '是' -and $_.Action -in @('自动安装','商店更新') })
+                $directItems = @($installCandidates | Where-Object { $_.Excluded -ne '是' -and $_.Action -in @('自动安装','商店更新') })
                 if ($directItems.Count -gt 0) {
                     Write-Host ''
                     Write-Host ("发现 {0} 个可用官方安装包直接升级的软件（winget 无法接管，改由内置下载器安装）：" -f $directItems.Count) -ForegroundColor Cyan
@@ -1310,6 +1372,7 @@ try {
             InstallExecuted   = [bool]$installRan
             InstallBlocked    = [bool]$appInstallBlocked
             ExcludedKeywords  = @($excludeList)
+            Hardware          = $systemProfile
             Counts            = [ordered]@{
                 InstalledTotal      = $softwareCount
                 InstalledApps       = $kindApp

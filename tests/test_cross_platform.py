@@ -152,8 +152,42 @@ class CrossPlatformUpdateScanTests(unittest.TestCase):
             self.assertEqual(r1["result"]["serverInfo"]["version"], us.UPDATESCAN_VERSION)
             r2 = json.loads(lines[1])
             self.assertEqual(len(r2["result"]["tools"]), 7)
+            r3 = json.loads(lines[2])
+            ov = json.loads(r3["result"]["content"][0]["text"])
+            self.assertIn("hardwareProfile", ov)
             r4 = json.loads(lines[3])
             self.assertEqual(r4["error"]["code"], -32601)
+
+    def test_hardware_profile_and_interactive_selection_and_html_checkboxes(self) -> None:
+        hw = us.detect_hardware_profile()
+        self.assertIn("Cpu", hw)
+        self.assertIn("MemoryGB", hw)
+        self.assertIn("DiskSummary", hw)
+        self.assertEqual(us.parse_selection_indices("A", 4), [0, 1, 2, 3])
+        self.assertEqual(us.parse_selection_indices("1, 3-4", 5), [0, 2, 3])
+        self.assertEqual(us.parse_selection_indices("q", 5), [])
+        self.assertEqual(
+            us.build_upgrade_command({"Source": "Homebrew Cask", "PackageId": "visual-studio-code"}),
+            ["brew", "upgrade", "--cask", "visual-studio-code"],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            html_out = Path(tmp) / "interactive.html"
+            us.render_html_report({
+                "UpdateScanVersion": us.UPDATESCAN_VERSION,
+                "ComputerName": "test-node",
+                "OSRelease": "Linux 6.8",
+                "Timestamp": "2026-12-15T00:00:00Z",
+                "Hardware": hw,
+                "DriverSummary": {"LoadedDriverModules": 42, "Channel": "OS Kernel"},
+                "Counts": {"InstalledTotal": 10, "AutoUpgradable": 1, "ManualOrConfirm": 0, "Excluded": 0},
+                "AppUpdates": [
+                    {"Name": "curl", "PackageId": "curl", "CurrentVersion": "8.5.0", "AvailableVersion": "8.6.0", "Source": "APT", "Action": "自动升级", "Excluded": "否", "Note": "ok"}
+                ],
+            }, html_out)
+            txt = html_out.read_text(encoding="utf-8")
+            self.assertIn("Hardware &amp; Driver Profile", txt)
+            self.assertIn('class="upd-chk"', txt)
+            self.assertIn("推荐勾选", txt)
 
 
 if __name__ == "__main__":

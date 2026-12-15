@@ -1,4 +1,4 @@
-# UpdateScan (v3.21)
+# UpdateScan (v3.22)
 
 **Cross-Platform Software Asset, Official-Source Update Verifier & Engineering Environment Guard for Windows, macOS, and Linux — with Native MCP AI Integration.**
 
@@ -22,10 +22,13 @@
 ## Quick Start
 
 ### Windows
-Download `UpdateScan-Setup-v3.21.exe` or `UpdateScan-v3.21-Portable.zip` from **GitHub Releases**, or run from source:
+Download `UpdateScan-Setup-v3.22.exe` or `UpdateScan-v3.22-Portable.zip` from **GitHub Releases**, or run from source:
 ```powershell
-# Launch native zero-console GUI
+# Launch native zero-console GUI (auto-detects PC hardware/software/drivers & pre-selects safe updates)
 .\UpdateScan.exe
+
+# Interactive CLI scan: auto-detect hardware/software/drivers, then pick updates by number
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-Updates.ps1 -Interactive
 
 # Run CLI scan (emits Summary.txt, CSVs, ScanReport.json, and Report.html)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Check-Updates.ps1
@@ -40,7 +43,10 @@ bash ./cross-platform/install.sh
 # Run CLI audit & generate single-file HTML report
 updatescan
 
-# Launch local Web GUI console (127.0.0.1 with CSRF protection)
+# Interactive scan: auto-detect hardware/software/drivers & pick updates by number
+updatescan -i
+
+# Launch local Web GUI console (127.0.0.1 with CSRF protection & interactive checkboxes)
 updatescan --web
 
 # Export OS-native software bundle (Brewfile on macOS / restore-bundle.sh on Linux)

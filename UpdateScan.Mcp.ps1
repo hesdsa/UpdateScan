@@ -338,6 +338,9 @@ function Invoke-USToolGetOverview {
         }
     }
 
+    $hwProfile = $null
+    try { $hwProfile = Get-PcConfig } catch { }
+
     return (New-USMcpMap @{
         now = (Get-Date).ToString('o')
         updateScanVersion = (Get-UpdateScanVersion)
@@ -345,6 +348,7 @@ function Invoke-USToolGetOverview {
         dataDirectory = $dataDir
         reportRoot = $script:USMcpReportRoot
         excludedKeywords = $excludeTokens
+        hardwareProfile = $hwProfile
         hasScanData = ($null -ne $scanSummary)
         latestScan = $scanSummary
         recentHistory = $recentHistory.ToArray()

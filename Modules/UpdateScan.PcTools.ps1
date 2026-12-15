@@ -13,14 +13,27 @@ function Get-PcConfig {
     })
     $board  = Get-CimInstance Win32_BaseBoard -ErrorAction SilentlyContinue | Select-Object -First 1
     $memGB  = if ($os) { [math]::Round($os.TotalVisibleMemorySize / 1MB, 1) } else { 0 }
+    $diskParts = @()
+    try {
+        foreach ($d in [System.IO.DriveInfo]::GetDrives()) {
+            if ($d.DriveType -eq [System.IO.DriveType]::Fixed -and $d.IsReady) {
+                $totGB = [math]::Round($d.TotalSize / 1GB, 0)
+                $freeGB = [math]::Round($d.AvailableFreeSpace / 1GB, 0)
+                $diskParts += ('{0} {1}/{2}GB可用' -f $d.Name.TrimEnd('\'), $freeGB, $totGB)
+            }
+        }
+    } catch { }
     [pscustomobject]@{
         Computer       = $env:COMPUTERNAME
         Os             = if ($os) { ($os.Caption + ' ' + $os.OSArchitecture).Trim() } else { '-' }
         Build          = if ($os) { $os.Version } else { '-' }
         Cpu            = if ($cpu) { $cpu.Name.Trim() } else { '-' }
+        CpuCores       = if ($cpu -and $cpu.NumberOfCores) { [int]$cpu.NumberOfCores } else { 0 }
+        CpuThreads     = if ($cpu -and $cpu.NumberOfLogicalProcessors) { [int]$cpu.NumberOfLogicalProcessors } else { 0 }
         Gpu            = if ($gpus.Count) { ($gpus -join '; ') } else { '-' }
         Board          = if ($board) { (($board.Manufacturer + ' ' + $board.Product).Trim()) } else { '-' }
         MemoryGB       = $memGB
+        DiskSummary    = if ($diskParts.Count) { ($diskParts -join ' | ') } else { '-' }
         PresentVendors = @(Get-PresentVendors)
     }
 }

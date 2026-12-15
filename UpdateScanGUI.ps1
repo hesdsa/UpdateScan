@@ -163,7 +163,15 @@ $scanAppsBody = {
     $catalogHandle = $null
     $catalog = $null
     try {
-        $queue.Enqueue(@{ kind='log'; text='开始扫描：已安装软件与可升级应用…' })
+        $queue.Enqueue(@{ kind='log'; text='开始扫描：自动检测本机配置、已安装软件与可升级应用…' })
+        # 1) 优先读取本机硬件配置（已改走注册表毫秒级枚举），让顶部配置条 1 秒内上屏
+        $pc = $null
+        try {
+            $pc = Get-PcConfig
+            $queue.Enqueue(@{ kind='pc'; data=$pc })
+        } catch {
+            $queue.Enqueue(@{ kind='log'; text=('本机配置读取异常: ' + $_.Exception.Message) })
+        }
         try {
             $catalogPipe = New-UpdateScanPowerShell
             [void]$catalogPipe.AddScript({
@@ -241,7 +249,7 @@ $scanAppsBody = {
                 if (-not (Test-Path -LiteralPath $diagDir)) { New-Item -ItemType Directory -Path $diagDir -Force | Out-Null }
             }
             $diagPath = Join-Path $diagDir '最近扫描.json'
-            $diagnostic = [ordered]@{Time=(Get-Date -Format o);Version=(Get-UpdateScanVersion);WingetError=$wingetIssue;StoreScan=$storeScan;Software=$swItems;Updates=$apps;Coverage=$coverage;AppResources=$resources.Rows}
+            $diagnostic = [ordered]@{Time=(Get-Date -Format o);Version=(Get-UpdateScanVersion);Hardware=$pc;WingetError=$wingetIssue;StoreScan=$storeScan;Software=$swItems;Updates=$apps;Coverage=$coverage;AppResources=$resources.Rows}
             $summary = '官方在线核实 {0} 款 · 渠道内更新 {1} 款 · 查询失败 {2} 款 · 无在线源 {3} 款 · 未纳管 {4} 款 · 系统组件 {5} 款' -f
                 $cs.Verified, $cs.ChannelManaged, $cs.SourceFailed, $cs.BaselineOnly, $cs.Unmanaged, $cs.SystemComponents
             $queue.Enqueue(@{kind='publisher-summary';text=$summary})
@@ -255,9 +263,6 @@ $scanAppsBody = {
         } catch {
             $queue.Enqueue(@{kind='scan-issue';text="更新结果已列出，覆盖明细未能生成。$($_.Exception.Message)"})
         }
-        # 3) 本机配置读取最慢，放到最后，避免它挡住上面的列表先显示
-        $pc = Get-PcConfig
-        $queue.Enqueue(@{ kind='pc'; data=$pc })
     } catch {
         $queue.Enqueue(@{ kind='scan-issue'; text=('应用扫描失败。' + $_.Exception.Message) })
         $queue.Enqueue(@{ kind='publisher-summary'; text='应用扫描未完成，详情见日志。' })
@@ -1678,8 +1683,9 @@ Set-USRound -Control $scanBanner -Radius 16
 $pageScan.Controls.Add($scanBanner)
 $lblScanTitle = New-USLabel -Text '扫描结果' -X 22 -Y 12 -W 252 -H 40 -Font $F.Banner -Color $T.White
 $lblScanSubtitle = New-USLabel -Text '勾选要更新的软件、驱动和应用资源' -X 24 -Y 54 -W 370 -H 22 -Font $F.Base -Color $T.BannerText
-$lblPcInfo = New-USLabel -Text '正在读取本机配置…' -X 24 -Y 79 -W 500 -H 37 -Font $F.Small -Color $T.BannerText
+$lblPcInfo = New-USLabel -Text '正在检测本机电脑配置…' -X 24 -Y 79 -W 500 -H 37 -Font $F.Small -Color $T.BannerText
 $lblPcInfo.AutoEllipsis = $true
+$lblPcInfo.Cursor = [System.Windows.Forms.Cursors]::Hand
 $scanBanner.Controls.AddRange(@($lblScanTitle,$lblScanSubtitle,$lblPcInfo))
 foreach ($label in @($lblScanTitle,$lblScanSubtitle,$lblPcInfo)) { $label.BackColor = [System.Drawing.Color]::Transparent }
 $btnScan = New-USButton -Text '开始扫描' -X 410 -Y 19 -W 118 -H 36 -Kind Accent
@@ -1688,11 +1694,13 @@ $scanBanner.Controls.Add($btnScan)
 
 $scanFooter = New-USCard -X 24 -Y 638 -W 942 -H 52
 $pageScan.Controls.Add($scanFooter)
-$btnSelNone = New-USButton -Text '清空勾选' -X 112 -Y 8 -W 84 -H 36 -Kind Ghost
-$btnSelAll  = New-USButton -Text '全选可更新' -X 10 -Y 8 -W 94 -H 36 -Kind Ghost
+$btnSelSmart = New-USButton -Text '推荐勾选' -X 10 -Y 8 -W 88 -H 36 -Kind Ghost
+$btnSelAll   = New-USButton -Text '全选可更新' -X 104 -Y 8 -W 94 -H 36 -Kind Ghost
+$btnSelNone  = New-USButton -Text '清空勾选' -X 204 -Y 8 -W 84 -H 36 -Kind Ghost
+$btnSelSmart.Enabled = $false
 $btnSelNone.Enabled = $false
 $btnSelAll.Enabled = $false
-$scanFooter.Controls.AddRange(@($btnSelNone,$btnSelAll))
+$scanFooter.Controls.AddRange(@($btnSelSmart,$btnSelAll,$btnSelNone))
 
 $statApps = New-USStat -X 24  -Y 142 -W 304 -H 72 -Caption '发现软件更新' -Color $T.Primary
 $statWu   = New-USStat -X 342 -Y 142 -W 304 -H 72 -Caption 'Windows / 驱动更新' -Color $T.Green
@@ -1724,7 +1732,7 @@ $lvWu.ShowItemToolTips = $true
 $cardWu.Controls.Add($lvWu)
 $pageScan.Controls.Add($cardWu)
 
-$lblHint = New-USLabel -Text '勾选需要安装的更新' -X 210 -Y 8 -W 540 -H 36 -Font $F.Base -Color $T.Muted
+$lblHint = New-USLabel -Text '勾选需要安装的更新' -X 298 -Y 8 -W 452 -H 36 -Font $F.Base -Color $T.Muted
 $lblHint.AutoEllipsis = $true
 $scanFooter.Controls.Add($lblHint)
 $btnInstall = New-USButton -Text '安装已选更新' -X 760 -Y 8 -W 170 -H 36 -Kind Success
@@ -2285,6 +2293,7 @@ function Update-SelLabels {
     $eligible = $selectableApps
     if ($script:WuScanVerified) { $eligible += $lvWu.Items.Count }
     $ready = -not ($script:ScanRunning -or $script:InstallRunning)
+    $btnSelSmart.Enabled = $ready -and $eligible -gt 0
     $btnSelAll.Enabled = $ready -and $eligible -gt $selected
     $btnSelNone.Enabled = $ready -and $selected -gt 0
     $btnInstall.Enabled = $ready -and $selected -gt 0
@@ -2404,6 +2413,31 @@ $btnScan.Add_Click({
             if ($pipe) { $pipe.Dispose() }
             $script:ScanQueue.Enqueue(@{kind='scan-issue'; text=('{0}扫描无法启动。{1}' -f $name, $_.Exception.Message)})
         }
+    }
+})
+$selectSmartUpdates = {
+    $script:SelPending = $false
+    foreach ($it in $lvApp.Items) {
+        $a = $it.Tag
+        $it.Checked = [bool]$a.Selectable -and -not [bool]$a.ManualOnly -and ($a.Action -in @('自动升级','自动安装','商店更新'))
+    }
+    if ($script:WuScanVerified) {
+        foreach ($it in $lvWu.Items) {
+            $w = $it.Tag
+            $it.Checked = ($w.Match -notlike '*未确认硬件*')
+        }
+    }
+    $script:SelPending = $false
+    Update-SelLabels
+}
+$btnSelSmart.Add_Click($selectSmartUpdates)
+$lblPcInfo.Add_Click({
+    try {
+        $prof = Get-USSystemProfile -Drivers $script:AllDrivers
+        $txt = Format-USSystemProfileText -Profile $prof
+        [void][System.Windows.Forms.MessageBox]::Show($txt, '本机硬件配置与驱动画像', 'OK', 'Information')
+    } catch {
+        [void][System.Windows.Forms.MessageBox]::Show(('读取本机画像失败: ' + $_.Exception.Message), 'UpdateScan', 'OK', 'Warning')
     }
 })
 $selectAllUpdates = {
@@ -2920,8 +2954,10 @@ $processMessages = {
             }
             'pc'    {
                 $d = $m.data
-                $lblPcInfo.Text = ("{0}  ·  {1}  ·  {2} GB RAM`nCPU: {3}   GPU: {4}" -f
-                    $d.Os, $d.Computer, $d.MemoryGB, $d.Cpu, $d.Gpu)
+                $cpuInfo = if ($d.CpuCores -gt 0) { "{0} ({1}核{2}线程)" -f $d.Cpu, $d.CpuCores, $d.CpuThreads } else { [string]$d.Cpu }
+                $diskPart = if ($d.DiskSummary -and $d.DiskSummary -ne '-') { "  ·  磁盘: $($d.DiskSummary)" } else { '' }
+                $lblPcInfo.Text = ("{0} · {1} · {2} GB RAM{3}`nCPU: {4}  |  GPU: {5}  [点击查看完整配置与驱动建议]" -f
+                    $d.Os, $d.Computer, $d.MemoryGB, $diskPart, $cpuInfo, $d.Gpu)
                 $lblPcInfo.ForeColor = $T.BannerText
             }
             'publisher-summary' {
@@ -2984,14 +3020,18 @@ $processMessages = {
                             [void]$li.SubItems.Add($actionNote)
                             $li.ForeColor = $T.Muted
                         } elseif ($a.Action -in 'Steam 更新','资源更新') {
+                            $li.Checked = $false
                             [void]$li.SubItems.Add([string]$a.Note)
                         } elseif ($a.Action -eq '商店更新') {
+                            $li.Checked = [bool]$a.Selectable
                             [void]$li.SubItems.Add('可通过 Microsoft Store 更新')
                         } elseif ([string]$a.Action -eq '自动安装') {
-                            # winget 认不出安装来源，但已定位到官方安装包：可自动下载 + 静默安装
-                            [void]$li.SubItems.Add('可自动安装（官方安装包）')
+                            # winget 认不出安装来源，但已定位到官方安装包：默认预勾选推荐更新
+                            $li.Checked = [bool]$a.Selectable -and -not [bool]$a.ManualOnly
+                            [void]$li.SubItems.Add('可自动安装（官方安装包 · 推荐）')
                         } else {
-                            [void]$li.SubItems.Add('可自动更新')
+                            $li.Checked = [bool]$a.Selectable -and -not [bool]$a.ManualOnly
+                            [void]$li.SubItems.Add('可自动更新（推荐）')
                         }
                         $li.ToolTipText = ($li.SubItems | ForEach-Object { $_.Text }) -join ' · '
                         [void]$lvApp.Items.Add($li)
@@ -3374,8 +3414,12 @@ if ($SelfTest) {
     if ($lblPcInfo.Text -notlike '*Fixture PC*16 GB RAM*' -or $lblPcInfo.Text -match '\{\d+\}') {
         throw 'SELFTEST: hardware header did not format the scan results'
     }
-    if ($lvApp.Items.Count -ne 6 -or $lvApp.CheckedItems.Count -ne 0) { throw ('SELFTEST: selection count {0} of {1} rows' -f $lvApp.CheckedItems.Count, $lvApp.Items.Count) }
-    if ($btnInstall.Enabled -or -not $btnSelAll.Enabled -or $btnSelNone.Enabled) { throw 'SELFTEST: update actions do not reflect empty selection' }
+    if ($lvApp.Items.Count -ne 6 -or $lvApp.CheckedItems.Count -ne 2 -or -not $lvApp.Items[0].Checked -or -not $lvApp.Items[4].Checked) {
+        throw ('SELFTEST: smart pre-selection count {0} of {1} rows' -f $lvApp.CheckedItems.Count, $lvApp.Items.Count)
+    }
+    if (-not $btnInstall.Enabled -or -not $btnSelAll.Enabled -or -not $btnSelNone.Enabled -or -not $btnSelSmart.Enabled) {
+        throw 'SELFTEST: update actions do not reflect smart pre-selection'
+    }
     $lvApp.Items[2].Checked = $true
     if ($lvApp.Items[2].Checked) { throw 'SELFTEST: Store-only row was selected for desktop installation' }
     $lvApp.Items[3].Checked = $true
@@ -3387,6 +3431,10 @@ if ($SelfTest) {
     Update-SelLabels
     if (-not $btnInstall.Enabled -or $btnInstall.Text -notmatch '4' -or $btnSelAll.Enabled) {
         throw 'SELFTEST: update actions do not reflect the four eligible selections'
+    }
+    & $selectSmartUpdates
+    if ($lvApp.CheckedItems.Count -ne 2 -or $lvApp.Items[1].Checked -or $lvApp.Items[5].Checked) {
+        throw 'SELFTEST: smart selection did not restore recommended items only'
     }
     $script:MsgQueue.Enqueue(@{kind='apps'; data=@(
         @{Name='Fixture catalog hint';Id='Fixture.Catalog';CatalogVersion='2.0';Source='winget';Action='官网待核实'},

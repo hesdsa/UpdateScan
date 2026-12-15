@@ -16,9 +16,9 @@
 #>
 
 
-# v3.19 模块化架构：按职责加载 Modules\ 下 4 个子模块（保持同一模块作用域与导出契约 100% 兼容）
+# v3.22 模块化架构：按职责加载 Modules\ 下 6 个子模块（保持同一模块作用域与导出契约 100% 兼容）
 $script:USSharedRoot = $PSScriptRoot
-foreach ($subMod in @('UpdateScan.Catalog.ps1', 'UpdateScan.Installer.ps1', 'UpdateScan.SystemUpdate.ps1', 'UpdateScan.PcTools.ps1', 'UpdateScan.Report.ps1')) {
+foreach ($subMod in @('UpdateScan.Catalog.ps1', 'UpdateScan.Installer.ps1', 'UpdateScan.SystemUpdate.ps1', 'UpdateScan.PcTools.ps1', 'UpdateScan.Report.ps1', 'UpdateScan.Profile.ps1')) {
     . (Join-Path (Join-Path $PSScriptRoot 'Modules') $subMod)
 }
 . (Join-Path $PSScriptRoot 'UpdateScan.Resources.ps1')
@@ -100,6 +100,11 @@ Export-ModuleMember -Function @(
     'Install-WindowsUpdatesFromResult',
     'Install-DriverUpdateManually',
     'Get-PcConfig',
+    'Get-USVendorDriverChannels',
+    'Get-USOemChannel',
+    'Get-USDriverAdvisor',
+    'Get-USSystemProfile',
+    'Format-USSystemProfileText',
     'Read-FolderSizeBytes',
     'New-UpdateScanDesktopShortcut',
     'Get-JunkCategories',
