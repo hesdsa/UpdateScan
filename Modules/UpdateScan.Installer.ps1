@@ -719,19 +719,30 @@ function Test-USInstallerPackage {
         $r.Reason = ('文件仅 {0:N0} 字节，不是有效安装包' -f $fi.Length)
         return $r
     }
+    $sigStatusMsg = ''
+    $isSelfSigned = $false
     try {
         $sig = Get-AuthenticodeSignature -FilePath $Path
         $r.Signature = [string]$sig.Status
+        $sigStatusMsg = [string]$sig.StatusMessage
         if ($sig.SignerCertificate) {
             $r.Signer = [string]$sig.SignerCertificate.Subject
             $r.SignerName = $sig.SignerCertificate.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName, $false)
+            if ($sig.SignerCertificate.Subject -and $sig.SignerCertificate.Issuer -and
+                $sig.SignerCertificate.Subject -eq $sig.SignerCertificate.Issuer) {
+                $isSelfSigned = $true
+            }
         }
     } catch { $r.Signature = 'Unknown' }
     try { $r.FileVersion = [string]$fi.VersionInfo.FileVersion } catch { }
     if ($fi.Extension -eq '.msi') { $r.FileVersion = Get-USMsiProductVersion -Path $fi.FullName }
 
     if ($r.Signature -ne 'Valid') {
-        $r.Reason = ('数字签名状态为「{0}」，出于安全考虑不自动执行' -f $r.Signature)
+        if ($r.Signature -eq 'UnknownError' -and ($isSelfSigned -or $sigStatusMsg -match 'not trusted by the trust provider|不受信任')) {
+            $r.Reason = '数字签名状态为「UnknownError」（开发者自签名/测试证书，不受系统信任链认可），出于安全考虑不自动执行；若确认信任可手动安装'
+        } else {
+            $r.Reason = ('数字签名状态为「{0}」，出于安全考虑不自动执行' -f $r.Signature)
+        }
         return $r
     }
     $r.Ok = $true
@@ -1188,6 +1199,11 @@ function Invoke-USDirectUpdate {
             if ($currentVersion -lt 0) {
                 if ($OnStage) { & $OnStage 'install' }
                 $run = Invoke-USSilentInstall -Path $path -Type 'exe' -Arguments 'update' -TimeoutSec $InstallTimeoutSec
+                if (-not $run.Ok -and -not $run.TimedOut -and -not [bool]$run.TerminationUnconfirmed) {
+                    # GitHub Releases 偶发瞬时断连会导致 magpie update 返回退出码 1，自动等待 3 秒重试一次
+                    Start-Sleep -Seconds 3
+                    $run = Invoke-USSilentInstall -Path $path -Type 'exe' -Arguments 'update' -TimeoutSec $InstallTimeoutSec
+                }
                 $res.ExitCode = [string]$run.ExitCode
                 $res.ProcessTreeStopped = $run.ProcessTreeStopped
                 $res.TerminationUnconfirmed = [bool]$run.TerminationUnconfirmed

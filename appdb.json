@@ -1298,8 +1298,9 @@
       ],
       "Latest": "2.9.24",
       "Desc": "OCS Desktop",
+      "Download": "https://github.com/ocsjs/ocs-desktop/releases/latest",
       "Api": {"Kind":"Regex","Url":"https://github.com/ocsjs/ocs-desktop/releases/latest/download/latest.yml","Regex":"(?m)^version: (\\d+(?:\\.\\d+)+)"},
-      "Installer": {"Kind":"ElectronFeed","File":"ocs-{version}-setup-win-x64.exe","Base":"https://github.com/ocsjs/ocs-desktop/releases/download/v{version}/","Arch":"AMD64","ReviewedRelease":{"Version":"3.13.0","Sha256":"70BE666688A29E02B140D189E2FB6FB792104D19371B94979A339112385E57E4"}}
+      "Installer": {"Kind":"ElectronFeed","File":"ocs-{version}-setup-win-x64.exe","Base":"https://github.com/ocsjs/ocs-desktop/releases/download/v{version}/","Arch":"AMD64","ReviewedRelease":{"Version":"3.14.0","Sha256":"BABEA99DE57CDFAC02DA3584AC5A7E8FD426458F6922C8CE01F1E2BA3DF1CF93"}}
     },
     {
       "Name": "RelyVPN",
