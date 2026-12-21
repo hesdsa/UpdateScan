@@ -1,6 +1,6 @@
 ﻿#Requires -Version 5.1
 param(
-    [Parameter(Mandatory)][ValidatePattern('^3\.3\.\d+\.\d+$')][string]$TargetVersion,
+    [Parameter(Mandatory)][ValidatePattern('^3\.[34]\.\d+\.\d+$')][string]$TargetVersion,
     [Parameter(Mandatory)][string]$ResultFile
 )
 

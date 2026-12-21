@@ -362,6 +362,20 @@ function Resolve-USInstallerSpec {
                     }
                     if (-not $digest -or (Test-USInstallerUrlExcluded -Url $packageUrl -ExcludeUrls $ExcludeUrls)) { return $null }
                     $reviewedHash = if ($a.Installer.ReviewedRelease.Version -eq $target) { $a.Installer.ReviewedRelease.Sha256 }
+                    if (-not $reviewedHash -and $packageUrl -match '^https://github\.com/([^/]+)/([^/]+)/releases/download/([^/]+)/([^/?#]+)$') {
+                        try {
+                            $ghTagUrl = ('https://api.github.com/repos/{0}/{1}/releases/tags/{2}' -f $Matches[1], $Matches[2], $Matches[3])
+                            $ghAssetName = $Matches[4]
+                            $ghJson = Invoke-UpdateScanWeb -Url $ghTagUrl -Headers @{ 'Accept' = 'application/vnd.github+json' } -TimeoutSec 10
+                            if ($ghJson) {
+                                $ghRel = $ghJson | ConvertFrom-Json
+                                $ghAsset = @($ghRel.assets | Where-Object { [string]$_.name -eq $ghAssetName } | Select-Object -First 1)
+                                if ($ghAsset.Count -gt 0 -and [string]$ghAsset[0].digest -match '^sha256:([0-9a-fA-F]{64})$') {
+                                    $reviewedHash = $Matches[1].ToUpperInvariant()
+                                }
+                            }
+                        } catch { }
+                    }
                     return [pscustomobject]@{
                         Url=$packageUrl; Version=$target; Type='nullsoft'; Args='--updated /S'
                         Origin='发布方更新清单'; AppName=[string]$a.Name
@@ -574,7 +588,7 @@ function Invoke-USDownloadFile {
                 $res.Bytes = 0
                 continue
             }
-            if ($attempt -lt 2 -and $PublisherHashRequired -and -not $useBestEffortRevocation -and
+            if ($attempt -lt 2 -and -not $useBestEffortRevocation -and
                 $exitCode -in 35,60 -and $errorText -match 'CRYPT_E_REVOCATION_OFFLINE') {
                 $useBestEffortRevocation = $true
                 continue
@@ -1233,7 +1247,7 @@ function Invoke-USDirectUpdate {
             $res.Msg = '验证模式未启动 Pavise 原厂更新器。'
             return $res
         }
-        if ($target -notmatch '^3\.3\.\d+\.\d+$') {
+        if ($target -notmatch '^3\.[34]\.\d+\.\d+$') {
             $res.Msg = 'Pavise 目标版本不属于已验证的界面分支。'
             return $res
         }

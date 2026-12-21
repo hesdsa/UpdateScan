@@ -111,7 +111,7 @@ $partialWindowsSearch = & $mod {
     try { Invoke-WindowsUpdateScan } catch { $_.Exception.Message }
 }
 Assert ($partialWindowsSearch -match '结果码 3.*0x[0-9A-F]{8}') 'Incomplete Windows Update searches report their result and warning instead of zero updates'
-Assert ((Get-UpdateScanVersion) -eq '3.24') 'Version is 3.24'
+Assert ((Get-UpdateScanVersion) -eq '3.25') 'Version is 3.25'
 Assert ((Compare-Version -A '1.2.3-rc.1' -B '1.2.3-rc.2') -eq -1) 'Pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3-beta.2' -B '1.2.3-beta.11') -eq -1) 'Multi-digit pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3' -B '1.2.3-rc.1') -eq 1) 'Stable version sorts after its pre-release'
@@ -1439,7 +1439,7 @@ $mcpSer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
 $mcpLines = @($mcpStdout -split "`n" | Where-Object { $_.Trim() })
 Assert ($mcpProc.ExitCode -eq 0 -and [string]::IsNullOrEmpty($mcpStderr) -and $mcpLines.Count -eq 6) 'UpdateScan.exe --mcp exits cleanly with zero stderr and keeps notifications silent'
 $rInit = $mcpSer.DeserializeObject($mcpLines[0])
-Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.24') 'MCP initialize negotiates protocol and reports serverInfo'
+Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.25') 'MCP initialize negotiates protocol and reports serverInfo'
 $rTools = $mcpSer.DeserializeObject($mcpLines[1])
 Assert (@($rTools['result']['tools']).Count -eq 7) 'MCP tools/list exposes all 7 read-only UpdateScan tools'
 $rUpdPayload = $mcpSer.DeserializeObject($mcpSer.DeserializeObject($mcpLines[3])['result']['content'][0]['text'])
@@ -1579,6 +1579,16 @@ $mchoseDriftCov = Get-USUpdateCoverage -Installed @(
 ) -PublisherVersions @{}
 $mchoseDriftRow = @($mchoseDriftCov.Rows | Where-Object { $_.Name -eq 'MCHOSE HUB' } | Select-Object -First 1)
 Assert ($mchoseDriftRow.Count -eq 1 -and $mchoseDriftRow[0].Status -eq '官网包已变更（待复核）' -and $mchoseDriftCov.Summary.SourceFailed -eq 0) 'ReferenceOnly VerifiedPackageRelease CDN drift is reported as pending review instead of SourceFailed'
+
+# v3.25 regressions: Pavise 3.4 branch, GitHub CLI/DeepSeek WingetId mapping, GUI 3-way parallel prefetch, and revocation fallback
+$pavise34 = Invoke-USDirectUpdate -Item ([pscustomobject]@{Name='Pavise Auto'; Id='domestic:Pavise Auto'; Action='自动安装'; CurrentVersion='3.3.2.2'; AvailableVersion='3.4.0.1'}) -VerifyOnly -UserAuthorized
+Assert ($pavise34.Msg -notmatch '不属于已验证的界面分支') 'Pavise native updater accepts verified 3.4.x branch'
+
+$ghCliDb = $db.Apps | Where-Object { $_.Name -eq 'GitHub CLI' } | Select-Object -First 1
+$dsHarnessDb = $db.Apps | Where-Object { $_.Name -eq 'DeepSeek Harness' } | Select-Object -First 1
+Assert ($ghCliDb.WingetId -eq 'GitHub.cli' -and $dsHarnessDb.WingetId -eq 'DeepSeek.DeepSeekHarnessDesktop') 'GitHub CLI and DeepSeek Harness map their WingetIds so matched updates become selectable'
+
+Assert ($guiTxt -match '\$prefetchPool\s*=\s*New-UpdateScanRunspacePool\s+-MaxParallel\s+3') 'GUI prefetches direct installers in parallel while keeping installations serial'
 
 Write-Output ('ALL_TESTS_PASSED '+$script:passed)
 Write-Output ('FIXTURES '+$work)

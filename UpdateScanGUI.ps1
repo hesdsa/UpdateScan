@@ -778,57 +778,103 @@ $appsBody = {
     $jobs = @()
     $slot = 0
     # 「自动安装」项走直连安装包通道：winget 的 upgrade 清单里没有它们（ARP 里的 ID 不是 winget 包），
-    # 但官方安装包能下载、能静默装、能回验版本，效果与自动升级一致。串行执行，避免多个安装器互相抢锁。
+    # 但官方安装包能下载、能静默装、能回验版本，效果与自动升级一致。安装仍串行执行（避免安装器抢锁），
+    # 同时启动 3 路后台预下载池提前拉取并校验后续安装包，显著缩短批量更新总耗时。
     $directItems = @($AppItems | Where-Object { $_.Action -in @('自动安装','商店更新','交互安装','Steam 更新','资源更新') })
     $wingetItems = @($AppItems | Where-Object { $_.Action -eq '自动升级' })
-    foreach ($d in $directItems) {
-        if ($stopState.Stop) {
-            $queue.Enqueue(@{ kind='app-done'; id=$d.Id; name=$d.Name; ok=$false; code=-3; note='前一个安装器进程树未能确认终止，已停止后续应用安装'; target=[string]$d.Available })
-            continue
-        }
-        $starting = switch ($d.Action) {
-            'Steam 更新' { '正在连接 Steam 客户端…' }
-            '资源更新' { '正在核对资源和更新渠道…' }
-            default { '解析官方安装包…' }
-        }
-        $queue.Enqueue(@{ kind='app-status'; id=$d.Id; name=$d.Name; status=$starting; pct=0; speed='—' })
-        $q = $queue
-        $pkgName = [string]$d.Name
-        $pkgId = [string]$d.Id
-        $cb = {
-            param($bytes, $total)
-            if ($total -gt 0) {
-                $pct = [int]($bytes * 100 / $total)
-                $q.Enqueue(@{ kind='app-stage'; id=$pkgId; name=$pkgName; pct=$pct; detail=('{0:N0}/{1:N0} MB' -f ($bytes/1MB), ($total/1MB)) })
+    $prefetchPool = $null
+    $prefetchJobs = @{}
+    try {
+        $prefetchCandidates = @($directItems | Where-Object {
+            $_.Action -in @('自动安装','交互安装') -and $_.Name -notin @('Pavise Auto','Magpie')
+        })
+        if ($prefetchCandidates.Count -ge 2) {
+            $prefetchPool = New-UpdateScanRunspacePool -MaxParallel 3
+            $prefetchPool.Open()
+            $queue.Enqueue(@{ kind='log'; text=('已启动 3 路后台并发预下载（共 {0} 个后续安装包），与当前安装流水线重叠执行…' -f ($prefetchCandidates.Count - 1)) })
+            for ($pi = 1; $pi -lt $prefetchCandidates.Count; $pi++) {
+                $pd = $prefetchCandidates[$pi]
+                $pItem = [pscustomobject]@{
+                    Name = [string]$pd.Name; Id = [string]$pd.Id
+                    WingetId = [string]$pd.WingetId
+                    CurrentVersion = [string]$pd.Current; AvailableVersion = [string]$pd.Available
+                    ManualOnly = [bool]$pd.ManualOnly; Action = [string]$pd.Action; InstallVersion = [string]$pd.InstallVersion
+                }
+                $pps = [powershell]::Create()
+                $pps.RunspacePool = $prefetchPool
+                [void]$pps.AddScript({
+                    param($Item)
+                    try { Invoke-USDirectUpdate -Item $Item -VerifyOnly -RequireExactVersion -DeferHistory -UserAuthorized } catch { }
+                }).AddArgument($pItem)
+                $prefetchJobs[[string]$pd.Id] = @{ Pipe = $pps; Handle = $pps.BeginInvoke() }
             }
-        }.GetNewClosure()
-        $onStage = { param($Stage) $q.Enqueue(@{kind='app-stage'; id=$pkgId; name=$pkgName; stage=$Stage}) }.GetNewClosure()
-        $res = $null
-        try {
-            $item = [pscustomobject]@{
-                Name = $pkgName; Id = $pkgId
-                WingetId = [string]$d.WingetId
-                CurrentVersion = [string]$d.Current; AvailableVersion = [string]$d.Available
-                ManualOnly = [bool]$d.ManualOnly; Action = [string]$d.Action; InstallVersion = [string]$d.InstallVersion
-            }
-            if ($item.Action -eq 'Steam 更新') {
-                $wait = if ($item.Id -eq 'steam:client') { 12 } else { 0 }
-                $res = Invoke-USSteamUpdate -Item $item -UserAuthorized -WaitSeconds $wait
-            } elseif ($item.Action -eq '资源更新') {
-                $res = Invoke-USAppResourceUpdate -Item $item -UserAuthorized -OnStage $onStage -OnProgress $cb
-            } else {
-                $res = Invoke-USDirectUpdate -Item $item -OnProgress $cb -OnStage $onStage -AllowElevation -RequireExactVersion -DeferHistory -UserAuthorized
-            }
-        } catch {
-            $res = [pscustomobject]@{ Ok = $false; ExitCode = '-1'; Msg = ('异常: ' + $_.Exception.Message); Name = $pkgName; Id = $pkgId }
         }
-        $code = $(if ([string]$res.ExitCode -match '^-?\d+$') { [int]$res.ExitCode } else { -1 })
-        $itemOk = [bool]$res.Ok -and -not [bool]$res.TerminationUnconfirmed
-        $reportedTarget = if ($res.TargetVersion) { [string]$res.TargetVersion } else { [string]$d.Available }
-        $queue.Enqueue(@{ kind='app-done'; id=$pkgId; name=$pkgName; ok=$itemOk; pending=[bool]$res.Pending; code=$code; note=[string]$res.Msg; target=$reportedTarget; source=[string]$res.Origin })
-        if ($res.TerminationUnconfirmed) {
-            $stopState.Stop = $true
+        foreach ($d in $directItems) {
+            if ($stopState.Stop) {
+                $queue.Enqueue(@{ kind='app-done'; id=$d.Id; name=$d.Name; ok=$false; code=-3; note='前一个安装器进程树未能确认终止，已停止后续应用安装'; target=[string]$d.Available })
+                continue
+            }
+            $starting = switch ($d.Action) {
+                'Steam 更新' { '正在连接 Steam 客户端…' }
+                '资源更新' { '正在核对资源和更新渠道…' }
+                default { '解析官方安装包…' }
+            }
+            $queue.Enqueue(@{ kind='app-status'; id=$d.Id; name=$d.Name; status=$starting; pct=0; speed='—' })
+            $q = $queue
+            $pkgName = [string]$d.Name
+            $pkgId = [string]$d.Id
+            if ($prefetchJobs.ContainsKey($pkgId)) {
+                $pj = $prefetchJobs[$pkgId]
+                $prefetchJobs.Remove($pkgId)
+                try {
+                    if (-not $pj.Handle.IsCompleted) {
+                        $queue.Enqueue(@{ kind='app-status'; id=$pkgId; name=$pkgName; status='等待后台预下载完成…'; pct=50; speed='—' })
+                    }
+                    [void]$pj.Pipe.EndInvoke($pj.Handle)
+                } catch { }
+                finally { try { $pj.Pipe.Dispose() } catch { } }
+            }
+            $cb = {
+                param($bytes, $total)
+                if ($total -gt 0) {
+                    $pct = [int]($bytes * 100 / $total)
+                    $q.Enqueue(@{ kind='app-stage'; id=$pkgId; name=$pkgName; pct=$pct; detail=('{0:N0}/{1:N0} MB' -f ($bytes/1MB), ($total/1MB)) })
+                }
+            }.GetNewClosure()
+            $onStage = { param($Stage) $q.Enqueue(@{kind='app-stage'; id=$pkgId; name=$pkgName; stage=$Stage}) }.GetNewClosure()
+            $res = $null
+            try {
+                $item = [pscustomobject]@{
+                    Name = $pkgName; Id = $pkgId
+                    WingetId = [string]$d.WingetId
+                    CurrentVersion = [string]$d.Current; AvailableVersion = [string]$d.Available
+                    ManualOnly = [bool]$d.ManualOnly; Action = [string]$d.Action; InstallVersion = [string]$d.InstallVersion
+                }
+                if ($item.Action -eq 'Steam 更新') {
+                    $wait = if ($item.Id -eq 'steam:client') { 12 } else { 0 }
+                    $res = Invoke-USSteamUpdate -Item $item -UserAuthorized -WaitSeconds $wait
+                } elseif ($item.Action -eq '资源更新') {
+                    $res = Invoke-USAppResourceUpdate -Item $item -UserAuthorized -OnStage $onStage -OnProgress $cb
+                } else {
+                    $res = Invoke-USDirectUpdate -Item $item -OnProgress $cb -OnStage $onStage -AllowElevation -RequireExactVersion -DeferHistory -UserAuthorized
+                }
+            } catch {
+                $res = [pscustomobject]@{ Ok = $false; ExitCode = '-1'; Msg = ('异常: ' + $_.Exception.Message); Name = $pkgName; Id = $pkgId }
+            }
+            $code = $(if ([string]$res.ExitCode -match '^-?\d+$') { [int]$res.ExitCode } else { -1 })
+            $itemOk = [bool]$res.Ok -and -not [bool]$res.TerminationUnconfirmed
+            $reportedTarget = if ($res.TargetVersion) { [string]$res.TargetVersion } else { [string]$d.Available }
+            $queue.Enqueue(@{ kind='app-done'; id=$pkgId; name=$pkgName; ok=$itemOk; pending=[bool]$res.Pending; code=$code; note=[string]$res.Msg; target=$reportedTarget; source=[string]$res.Origin })
+            if ($res.TerminationUnconfirmed) {
+                $stopState.Stop = $true
+            }
         }
+    } finally {
+        foreach ($pj in $prefetchJobs.Values) {
+            try { if ($pj.Handle -and -not $pj.Handle.IsCompleted) { [void]$pj.Pipe.Stop() } } catch { }
+            try { $pj.Pipe.Dispose() } catch { }
+        }
+        if ($prefetchPool) { try { $prefetchPool.Close() } catch { }; try { $prefetchPool.Dispose() } catch { } }
     }
     foreach ($a in $wingetItems) {
         if ($a.Id -like 'store:*') {

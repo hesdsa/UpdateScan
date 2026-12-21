@@ -1033,6 +1033,7 @@
       "Match": [
         "DeepSeek Harness"
       ],
+      "WingetId": "DeepSeek.DeepSeekHarnessDesktop",
       "Latest": "0.2.2-rc.1",
       "Desc": "DeepSeek 客户端",
       "Api": {
@@ -1300,7 +1301,7 @@
       "Desc": "OCS Desktop",
       "Download": "https://github.com/ocsjs/ocs-desktop/releases/latest",
       "Api": {"Kind":"Regex","Url":"https://github.com/ocsjs/ocs-desktop/releases/latest/download/latest.yml","Regex":"(?m)^version: (\\d+(?:\\.\\d+)+)"},
-      "Installer": {"Kind":"ElectronFeed","File":"ocs-{version}-setup-win-x64.exe","Base":"https://github.com/ocsjs/ocs-desktop/releases/download/v{version}/","Arch":"AMD64","ReviewedRelease":{"Version":"3.14.0","Sha256":"BABEA99DE57CDFAC02DA3584AC5A7E8FD426458F6922C8CE01F1E2BA3DF1CF93"}}
+      "Installer": {"Kind":"ElectronFeed","File":"ocs-{version}-setup-win-x64.exe","Base":"https://github.com/ocsjs/ocs-desktop/releases/download/v{version}/","Arch":"AMD64","ReviewedRelease":{"Version":"3.14.1","Sha256":"DE371DC1430C04CC859C49FBD7BB8D86BACF00647227D83CB5E2CE9A46B93706"}}
     },
     {
       "Name": "RelyVPN",
@@ -2679,6 +2680,7 @@
       "Match": [
         "GitHub CLI"
       ],
+      "WingetId": "GitHub.cli",
       "Latest": "",
       "Desc": "GitHub 命令行客户端",
       "Api": {
