@@ -2,7 +2,7 @@
 # UpdateScan 子模块 1/4：软件清单枚举、WinGet/Store/官网并发版本源查询、本地发布清单嗅探与双源合并
 $script:WingetJsonUnsupported = $true
 # ---------------- 版本 ----------------
-function Get-UpdateScanVersion { return '3.23' }
+function Get-UpdateScanVersion { return '3.24' }
 
 function Resolve-USAppDbCachePath {
     param([string]$DbPath)
@@ -967,37 +967,50 @@ $script:USAppDbCacheHours = 1     # 在线版本缓存有效期（小时）
 $script:USAppDbRefreshJob  = $null # 后台刷新作业句柄（防重复启动）
 
 function Invoke-UpdateScanWeb {
-    <# 抓取网页/接口原始文本；失败返回 $null。PS5.1 需显式启用 TLS1.2。 #>
-    param([string]$Url, [hashtable]$Headers, [int]$TimeoutSec = 12, [string]$UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 UpdateScan/3.15', [switch]$HeadRedirect, [switch]$HeadMetadata)
-    try {
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        if ($HeadRedirect) {
-            $uri = [uri]$Url
-            if ($uri.Scheme -ne 'https') { return $null }
-            $request = [Net.HttpWebRequest][Net.WebRequest]::Create($uri)
-            $request.Method = 'HEAD'
-            $request.UserAgent = $UserAgent
-            $request.AllowAutoRedirect = $false
-            $request.Timeout = $TimeoutSec * 1000
-            $response = $request.GetResponse()
-            try {
-                if ([int]$response.StatusCode -in 301,302,303,307,308) {
-                    return [string]$response.Headers['Location']
+    <# 抓取网页/接口原始文本；失败返回 $null。PS5.1 需显式启用 TLS1.2。对瞬时网络/TLS 抖动自动重试 1 次。 #>
+    param([string]$Url, [hashtable]$Headers, [int]$TimeoutSec = 12, [string]$UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 UpdateScan/3.24', [switch]$HeadRedirect, [switch]$HeadMetadata, [int]$MaxAttempts = 2)
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $attempts = [Math]::Max(1, $MaxAttempts)
+    for ($try = 1; $try -le $attempts; $try++) {
+        try {
+            if ($HeadRedirect) {
+                $uri = [uri]$Url
+                if ($uri.Scheme -ne 'https') { return $null }
+                $request = [Net.HttpWebRequest][Net.WebRequest]::Create($uri)
+                $request.Method = 'HEAD'
+                $request.UserAgent = $UserAgent
+                $request.AllowAutoRedirect = $false
+                $request.Timeout = $TimeoutSec * 1000
+                $response = $request.GetResponse()
+                try {
+                    if ([int]$response.StatusCode -in 301,302,303,307,308) {
+                        return [string]$response.Headers['Location']
+                    }
+                    return $null
+                } finally {
+                    $response.Dispose()
                 }
-                return $null
-            } finally {
-                $response.Dispose()
             }
+            if ($HeadMetadata) {
+                if (([uri]$Url).Scheme -ne 'https') { return $null }
+                $r = Invoke-WebRequest -Uri $Url -Method Head -MaximumRedirection 0 -Headers $Headers -UserAgent $UserAgent -UseBasicParsing -TimeoutSec $TimeoutSec
+                return (@{ETag=([string]($r.Headers['ETag'] -join '')).Trim('"'); Length=([string]($r.Headers['Content-Length'] -join ''))} | ConvertTo-Json -Compress)
+            }
+            $r = Invoke-WebRequest -Uri $Url -Headers $Headers -UserAgent $UserAgent -UseBasicParsing -TimeoutSec $TimeoutSec
+            if ($r.Content -is [byte[]]) { return [Text.Encoding]::UTF8.GetString($r.Content) }
+            return [string]$r.Content
+        } catch {
+            $statusCode = 0
+            try {
+                if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
+                    $statusCode = [int]$_.Exception.Response.StatusCode
+                }
+            } catch { }
+            if ($statusCode -in 400,401,403,404,410) { return $null }
+            if ($try -lt $attempts) { Start-Sleep -Milliseconds 450 }
         }
-        if ($HeadMetadata) {
-            if (([uri]$Url).Scheme -ne 'https') { return $null }
-            $r = Invoke-WebRequest -Uri $Url -Method Head -MaximumRedirection 0 -Headers $Headers -UserAgent $UserAgent -UseBasicParsing -TimeoutSec $TimeoutSec
-            return (@{ETag=([string]($r.Headers['ETag'] -join '')).Trim('"'); Length=([string]($r.Headers['Content-Length'] -join ''))} | ConvertTo-Json -Compress)
-        }
-        $r = Invoke-WebRequest -Uri $Url -Headers $Headers -UserAgent $UserAgent -UseBasicParsing -TimeoutSec $TimeoutSec
-        if ($r.Content -is [byte[]]) { return [Text.Encoding]::UTF8.GetString($r.Content) }
-        return [string]$r.Content
-    } catch { return $null }
+    }
+    return $null
 }
 
 function Get-USDotNetReleaseComponent {
@@ -1146,12 +1159,13 @@ function Invoke-AppDbRefresh {
         [ref]$StatusRef
     )
     $status = [pscustomobject]@{
-        Ok          = $false
-        Requested   = 0
-        Succeeded   = 0
-        Failed      = 0
-        FailedNames = @()
-        Error       = ''
+        Ok                  = $false
+        Requested           = 0
+        Succeeded           = 0
+        Failed              = 0
+        FailedNames         = @()
+        PackageChangedNames = @()
+        Error               = ''
     }
     if ($StatusRef) { $StatusRef.Value = $status }
     if ([string]::IsNullOrWhiteSpace($DbPath)) { $DbPath = Join-Path $script:USSharedRoot 'appdb.json' }
@@ -1208,6 +1222,7 @@ function Invoke-AppDbRefresh {
     }
 
     $versions = @{}
+    $packageChanged = @{}
     $worker = {
         param($Name, $ApiJson, $Wid)
         $ProgressPreference = 'SilentlyContinue'
@@ -1240,6 +1255,9 @@ function Invoke-AppDbRefresh {
         if ($api.Kind -eq 'VerifiedPackageRelease') { $fetchArgs.HeadMetadata = $true }
         $content = Invoke-UpdateScanWeb @fetchArgs
         $v = Resolve-AppDbVersion -Api $api -Content $content
+        if ([string]::IsNullOrWhiteSpace($v) -and $api.Kind -eq 'VerifiedPackageRelease' -and -not [string]::IsNullOrWhiteSpace($content)) {
+            return @{ Name = $Name; Version = ''; PackageChanged = $true }
+        }
         # 发布页偶尔滞后。仅用已核验的同一发行包补充，不能覆盖更新的实时版本。
         $reviewed = $originalApi.ReviewedPackage
         if ($reviewed.Kind -eq 'VerifiedPackageRelease' -and $reviewed.Url -like 'https://*' -and
@@ -1293,6 +1311,10 @@ function Invoke-AppDbRefresh {
                     # 双重防护：返回值必须属于本句柄提交的那个软件，且版本号形态合法。
                     # 并发环境下任何串名都会立刻被发现并丢弃，绝不写进缓存。
                     if ([string]$o.Name -ne [string]$h.Name) { continue }
+                    if ($o.PackageChanged) {
+                        $packageChanged[[string]$o.Name] = $true
+                        continue
+                    }
                     $vv = [string]$o.Version
                     if ($vv -notmatch '^v?\d[\d\.]*[0-9A-Za-z\-\+\.]*$') { continue }
                     $versions[[string]$o.Name] = $vv
@@ -1315,14 +1337,16 @@ function Invoke-AppDbRefresh {
         if ($pool) { try { $pool.Close() } catch { }; try { $pool.Dispose() } catch { } }
     }
 
+    $packageChangedNames = @($packageChanged.Keys | Sort-Object -Unique)
     $failedNames = @(
         $work |
-            Where-Object { -not $versions.ContainsKey([string]$_.Name) } |
+            Where-Object { -not $versions.ContainsKey([string]$_.Name) -and -not $packageChanged.ContainsKey([string]$_.Name) } |
             ForEach-Object { [string]$_.Name } |
             Sort-Object -Unique
     )
     $status.Succeeded = $versions.Count
     $status.FailedNames = @($failedNames)
+    $status.PackageChangedNames = @($packageChangedNames)
     $status.Failed = @($failedNames).Count
     $status.Ok = ($status.Failed -eq 0 -and [string]::IsNullOrWhiteSpace([string]$status.Error))
     if ($PublisherOnly) { return $versions }
@@ -1949,8 +1973,12 @@ function Get-USLocalVersion {
     }
     if ($Item.PSChildName -eq 'Git_is1' -and $Item.InstallLocation) {
         try {
-            $version = (Get-Item -LiteralPath (Join-Path $Item.InstallLocation 'cmd\git.exe') -ErrorAction Stop).VersionInfo.ProductVersion
-            if ($version -match '^\d+\.\d+\.\d+\.windows\.\d+$') { return $version }
+            $gitRoot = ([string]$Item.InstallLocation).Trim().Trim('"').Trim()
+            $gitExe = if ($gitRoot) { Join-Path $gitRoot 'cmd\git.exe' } else { '' }
+            if ($gitExe -and [IO.File]::Exists($gitExe)) {
+                $version = (Get-Item -LiteralPath $gitExe -ErrorAction Stop).VersionInfo.ProductVersion
+                if ($version -match '^\d+\.\d+\.\d+\.windows\.\d+$') { return $version }
+            }
         } catch { }
     }
     $displayVer = ([string]$Item.DisplayVersion).Trim()
@@ -2180,14 +2208,19 @@ function Get-USUpdateNameKey {
 function Resolve-USPhysicalDirectory {
     param([string]$Path)
     if ([string]::IsNullOrWhiteSpace($Path)) { return '' }
+    $clean = $Path.Trim().Trim('"').Trim()
+    if ([string]::IsNullOrWhiteSpace($clean)) { return '' }
+    if (-not [IO.Directory]::Exists($clean) -and -not [IO.File]::Exists($clean)) {
+        return $clean.TrimEnd('\')
+    }
     try {
-        $item = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+        $item = Get-Item -LiteralPath $clean -Force -ErrorAction Stop
         if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $item.Target) {
             $target = [IO.Path]::GetFullPath([string]($item.Target | Select-Object -First 1))
             if (Test-Path -LiteralPath $target -PathType Container) { return $target.TrimEnd('\') }
         }
         return $item.FullName.TrimEnd('\')
-    } catch { return ([string]$Path).TrimEnd('\') }
+    } catch { return $clean.TrimEnd('\') }
 }
 
 function Resolve-USInstallDirectoryFromItem {

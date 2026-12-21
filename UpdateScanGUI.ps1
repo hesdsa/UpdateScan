@@ -193,6 +193,9 @@ $scanAppsBody = {
         } catch {
             $queue.Enqueue(@{kind='scan-issue';text="官网版本查询中断。$($_.Exception.Message)"})
         }
+        if ($publisherStatus -and $publisherStatus.PSObject.Properties['PackageChangedNames'] -and @($publisherStatus.PackageChangedNames).Count -gt 0) {
+            $queue.Enqueue(@{kind='log'; text=('提示：以下软件的官网安装包已变更（待复核，不计为失败）：' + (@($publisherStatus.PackageChangedNames) -join '、'))})
+        }
         if ($publisherStatus -and -not $publisherStatus.Ok) {
             $detail = if ($publisherStatus.Error) { $publisherStatus.Error } else { @($publisherStatus.FailedNames) -join '、' }
             $queue.Enqueue(@{kind='scan-issue'; text=('官网版本查询失败 {0} 项。{1}' -f $publisherStatus.Failed, $detail)})

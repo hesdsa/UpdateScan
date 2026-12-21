@@ -1893,9 +1893,15 @@ function Get-USUpdateCoverage {
                     $s.BaselineOnly++
                 }
             } elseif (-not $online) {
-                $status = '查询失败'; $note = '在线源未返回版本，检查 Api 的 Url / Id'
-                if ($matched.ReferenceOnly) { $note = '当前官网包未能匹配已核验的发布信息，等待确认新包。' }
-                $s.SourceFailed++
+                if ($matched.ReferenceOnly -and $matched.Api.Kind -eq 'VerifiedPackageRelease') {
+                    $status = '官网包已变更（待复核）'
+                    $note = '官网安装包已更新，与上次复核记录不同；请通过软件内更新或官网确认。'
+                    $s.ChannelManaged++
+                } else {
+                    $status = '查询失败'; $note = '在线源未返回版本，检查 Api 的 Url / Id'
+                    if ($matched.ReferenceOnly) { $note = '当前官网包未能匹配已核验的发布信息，等待确认新包。' }
+                    $s.SourceFailed++
+                }
             } elseif ($matched.VerifiedLocalRelease -and $localVer -eq $matched.VerifiedLocalRelease.Version -and
                 (Compare-Version -A $localVer -B $online) -eq 0) {
                 $status = '已核实'

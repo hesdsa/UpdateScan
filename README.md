@@ -1,4 +1,4 @@
-# UpdateScan v3.23（Windows · macOS · Linux 跨平台硬件/软件/驱动自动检测与更新管家）
+# UpdateScan v3.24（Windows · macOS · Linux 跨平台硬件/软件/驱动自动检测与更新管家）
 
 [![Multi-OS CI](https://github.com/hesdsa/UpdateScan/actions/workflows/ci.yml/badge.svg)](https://github.com/hesdsa/UpdateScan/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/hesdsa/UpdateScan?label=Release&color=2563eb)](https://github.com/hesdsa/UpdateScan/releases/latest)
@@ -12,10 +12,10 @@
 
 | 操作系统 | 推荐安装包 | 运行要求 | 说明 |
 | :--- | :--- | :--- | :--- |
-| **Windows 10 / 11（标准安装）** | `UpdateScan-Setup-v3.23.exe` | 系统自带 PowerShell 5.1 | 标准安装向导，自动生成快捷方式与开始菜单 |
-| **Windows 10 / 11（绿色便携）** | `UpdateScan-v3.23-Portable.zip` | 零安装、解压即用 | 双击 `UpdateScan.exe` 直接打开零黑窗 GUI |
-| **macOS（Apple Silicon / Intel）** | `UpdateScan-v3.23-macOS-Universal.tar.gz` | Python 3.8+（零 `pip` 依赖） | `bash install.sh` 后支持 `updatescan -i` / `--web` / `--mcp` |
-| **Linux（Ubuntu / Debian / Fedora / Arch）** | `UpdateScan-v3.23-Linux-Universal.tar.gz` | Python 3.8+（零 `pip` 依赖） | 支持 APT / DNF / Pacman / Flatpak / Snap / AppImage |
+| **Windows 10 / 11（标准安装）** | `UpdateScan-Setup-v3.24.exe` | 系统自带 PowerShell 5.1 | 标准安装向导，自动生成快捷方式与开始菜单 |
+| **Windows 10 / 11（绿色便携）** | `UpdateScan-v3.24-Portable.zip` | 零安装、解压即用 | 双击 `UpdateScan.exe` 直接打开零黑窗 GUI |
+| **macOS（Apple Silicon / Intel）** | `UpdateScan-v3.24-macOS-Universal.tar.gz` | Python 3.8+（零 `pip` 依赖） | `bash install.sh` 后支持 `updatescan -i` / `--web` / `--mcp` |
+| **Linux（Ubuntu / Debian / Fedora / Arch）** | `UpdateScan-v3.24-Linux-Universal.tar.gz` | Python 3.8+（零 `pip` 依赖） | 支持 APT / DNF / Pacman / Flatpak / Snap / AppImage |
 | **完整性校验** | `SHA256SUMS.txt` | — | 所有四端产物均由 GitHub Actions 自动生成 SHA-256 校验值 |
 
 全平台（**Windows / macOS / Linux**）软件资产盘点、官方源交叉核验、**16 类工业/科研软件保护锁** 与 **原生 MCP AI 接口** 工具箱：

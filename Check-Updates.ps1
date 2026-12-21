@@ -565,6 +565,12 @@ try {
             if ($publisherRefreshStatus) {
                 $publisherQueryCount = [int]$publisherRefreshStatus.Requested
                 $publisherQueryFailures = [int]$publisherRefreshStatus.Failed
+                $pkgChangedNames = if ($publisherRefreshStatus.PSObject.Properties['PackageChangedNames']) {
+                    @($publisherRefreshStatus.PackageChangedNames | Where-Object { $_ })
+                } else { @() }
+                if ($pkgChangedNames.Count -gt 0) {
+                    Write-Host ("  [提示] 官网安装包已变更（待复核，不计为错误）: {0}" -f ($pkgChangedNames -join '、')) -ForegroundColor DarkYellow
+                }
                 if (-not [bool]$publisherRefreshStatus.Ok) {
                     $script:HadErrors = $true
                     if ($publisherQueryFailures -le 0) { $publisherQueryFailures = 1 }

@@ -145,6 +145,7 @@ function Get-USSystemProfile {
         BiosVersion    = $(if ($bios) { ([string]$bios.SMBIOSBIOSVersion).Trim() } else { '' })
         BiosDate       = $(if ($bios -and $bios.ReleaseDate) { ([datetime]$bios.ReleaseDate).ToString('yyyy-MM-dd') } else { '' })
         Disks          = $disks
+        DriversChecked  = (-not $SkipDrivers)
         HardwareDrivers = $hwDrivers.Count
         DriverErrors    = $errDrivers.Count
         DriverAdvisor   = $advisor
@@ -164,16 +165,22 @@ function Format-USSystemProfileText {
     $lines.Add(('内存：{0} GB    显卡：{1}' -f $Profile.MemoryGB, $Profile.Gpu))
     if ($Profile.BiosVersion) { $lines.Add(('BIOS：{0}（{1}）' -f $Profile.BiosVersion, $Profile.BiosDate)) }
     if (@($Profile.Disks).Count -gt 0) { $lines.Add(('磁盘：' + (@($Profile.Disks) -join '；'))) }
-    $lines.Add(('硬件驱动 {0} 项，设备报错 {1} 项' -f $Profile.HardwareDrivers, $Profile.DriverErrors))
-    $adv = @($Profile.DriverAdvisor | Where-Object { $_.Priority -ne '正常' })
-    if ($adv.Count -gt 0) {
-        $lines.Add('')
-        $lines.Add('驱动更新建议：')
-        foreach ($a in ($adv | Select-Object -First 8)) {
-            $lines.Add(('  [{0}] {1}：{2} 项设备，最旧驱动 {3} → {4}' -f $a.Priority, $a.Vendor, $a.Devices, $a.Oldest, $a.Channel))
+    $driversChecked = $true
+    if ($Profile.PSObject.Properties['DriversChecked']) { $driversChecked = [bool]$Profile.DriversChecked }
+    if ($driversChecked) {
+        $lines.Add(('硬件驱动 {0} 项，设备报错 {1} 项' -f $Profile.HardwareDrivers, $Profile.DriverErrors))
+        $adv = @($Profile.DriverAdvisor | Where-Object { $_.Priority -ne '正常' })
+        if ($adv.Count -gt 0) {
+            $lines.Add('')
+            $lines.Add('驱动更新建议：')
+            foreach ($a in ($adv | Select-Object -First 8)) {
+                $lines.Add(('  [{0}] {1}：{2} 项设备，最旧驱动 {3} → {4}' -f $a.Priority, $a.Vendor, $a.Devices, $a.Oldest, $a.Channel))
+            }
+        } else {
+            $lines.Add('第三方硬件驱动日期均较新。')
         }
     } else {
-        $lines.Add('第三方硬件驱动日期均较新。')
+        $lines.Add('硬件驱动：将在后续驱动扫描阶段检查。')
     }
     $lines.Add('')
     $lines.Add(('整机官方更新渠道：{0}' -f $Profile.OemTool))

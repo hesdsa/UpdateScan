@@ -111,7 +111,7 @@ $partialWindowsSearch = & $mod {
     try { Invoke-WindowsUpdateScan } catch { $_.Exception.Message }
 }
 Assert ($partialWindowsSearch -match '结果码 3.*0x[0-9A-F]{8}') 'Incomplete Windows Update searches report their result and warning instead of zero updates'
-Assert ((Get-UpdateScanVersion) -eq '3.23') 'Version is 3.23'
+Assert ((Get-UpdateScanVersion) -eq '3.24') 'Version is 3.24'
 Assert ((Compare-Version -A '1.2.3-rc.1' -B '1.2.3-rc.2') -eq -1) 'Pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3-beta.2' -B '1.2.3-beta.11') -eq -1) 'Multi-digit pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3' -B '1.2.3-rc.1') -eq 1) 'Stable version sorts after its pre-release'
@@ -1439,7 +1439,7 @@ $mcpSer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
 $mcpLines = @($mcpStdout -split "`n" | Where-Object { $_.Trim() })
 Assert ($mcpProc.ExitCode -eq 0 -and [string]::IsNullOrEmpty($mcpStderr) -and $mcpLines.Count -eq 6) 'UpdateScan.exe --mcp exits cleanly with zero stderr and keeps notifications silent'
 $rInit = $mcpSer.DeserializeObject($mcpLines[0])
-Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.23') 'MCP initialize negotiates protocol and reports serverInfo'
+Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.24') 'MCP initialize negotiates protocol and reports serverInfo'
 $rTools = $mcpSer.DeserializeObject($mcpLines[1])
 Assert (@($rTools['result']['tools']).Count -eq 7) 'MCP tools/list exposes all 7 read-only UpdateScan tools'
 $rUpdPayload = $mcpSer.DeserializeObject($mcpSer.DeserializeObject($mcpLines[3])['result']['content'][0]['text'])
@@ -1561,6 +1561,24 @@ Assert ($cacheSum.TotalFiles -eq 3 -and $cacheSum.StaleFiles -eq 2 -and $cacheDr
     $cacheRun.DeletedFiles -eq 2 -and (-not (Test-Path -LiteralPath $oldFile)) -and
     (-not (Test-Path -LiteralPath $lockFile)) -and (Test-Path -LiteralPath $newFile)) 'Stale download cache pruner audits and removes >14d installers and .lock sidecars while preserving fresh packages'
 Assert ($htmlContent -match '本机硬件配置与原厂驱动渠道' -and ($guiTxt -match '\$btnCleanCache')) 'Windows HTML report renders Hardware Profile card and GUI Settings exposes download cache cleanup'
+
+# Regression checks for quoted paths, flat PresentVendors, SkipDrivers profile summary, and VerifiedPackageRelease drift
+$quotedResolved = & (Get-Module UpdateScan.Shared) { Resolve-USPhysicalDirectory -Path ('"' + $env:WINDIR + '"') }
+Assert ($quotedResolved -eq $env:WINDIR.TrimEnd('\')) 'Resolve-USPhysicalDirectory strips quotes without throwing Get-Item errors'
+
+$pcCfgCheck = Get-PcConfig
+$hasNestedVendors = @($pcCfgCheck.PresentVendors | Where-Object { $_ -is [System.Array] }).Count -gt 0
+Assert (-not $hasNestedVendors) 'Get-PcConfig returns a flat PresentVendors array without nested arrays'
+
+$skipDrvProf = Get-USSystemProfile -SkipDrivers
+$skipDrvTxt = Format-USSystemProfileText -Profile $skipDrvProf
+Assert ((-not $skipDrvProf.DriversChecked) -and ($skipDrvTxt -notmatch '硬件驱动 0 项') -and ($skipDrvTxt -match '后续驱动扫描阶段')) 'System profile with -SkipDrivers does not falsely report zero hardware drivers'
+
+$mchoseDriftCov = Get-USUpdateCoverage -Installed @(
+    [pscustomobject]@{DisplayName='MCHOSE HUB';DisplayVersion='1.0.0';Publisher='迈从科技有限公司';USKind='应用';USSource='HKCU 64位';USKey='MchoseDriftFixture'}
+) -PublisherVersions @{}
+$mchoseDriftRow = @($mchoseDriftCov.Rows | Where-Object { $_.Name -eq 'MCHOSE HUB' } | Select-Object -First 1)
+Assert ($mchoseDriftRow.Count -eq 1 -and $mchoseDriftRow[0].Status -eq '官网包已变更（待复核）' -and $mchoseDriftCov.Summary.SourceFailed -eq 0) 'ReferenceOnly VerifiedPackageRelease CDN drift is reported as pending review instead of SourceFailed'
 
 Write-Output ('ALL_TESTS_PASSED '+$script:passed)
 Write-Output ('FIXTURES '+$work)

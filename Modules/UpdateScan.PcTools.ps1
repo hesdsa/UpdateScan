@@ -34,7 +34,7 @@ function Get-PcConfig {
         Board          = if ($board) { (($board.Manufacturer + ' ' + $board.Product).Trim()) } else { '-' }
         MemoryGB       = $memGB
         DiskSummary    = if ($diskParts.Count) { ($diskParts -join ' | ') } else { '-' }
-        PresentVendors = @(Get-PresentVendors)
+        PresentVendors = @((Get-PresentVendors) | ForEach-Object { $_ } | Where-Object { $_ })
     }
 }
 
