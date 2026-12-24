@@ -2,7 +2,7 @@
 # UpdateScan 子模块 1/4：软件清单枚举、WinGet/Store/官网并发版本源查询、本地发布清单嗅探与双源合并
 $script:WingetJsonUnsupported = $true
 # ---------------- 版本 ----------------
-function Get-UpdateScanVersion { return '3.25' }
+function Get-UpdateScanVersion { return '3.26' }
 
 function Resolve-USAppDbCachePath {
     param([string]$DbPath)
@@ -968,7 +968,7 @@ $script:USAppDbRefreshJob  = $null # 后台刷新作业句柄（防重复启动�
 
 function Invoke-UpdateScanWeb {
     <# 抓取网页/接口原始文本；失败返回 $null。PS5.1 需显式启用 TLS1.2。对瞬时网络/TLS 抖动自动重试 1 次。 #>
-    param([string]$Url, [hashtable]$Headers, [int]$TimeoutSec = 12, [string]$UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 UpdateScan/3.25', [switch]$HeadRedirect, [switch]$HeadMetadata, [int]$MaxAttempts = 2)
+    param([string]$Url, [hashtable]$Headers, [int]$TimeoutSec = 12, [string]$UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 UpdateScan/3.26', [switch]$HeadRedirect, [switch]$HeadMetadata, [int]$MaxAttempts = 2)
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $attempts = [Math]::Max(1, $MaxAttempts)
     for ($try = 1; $try -le $attempts; $try++) {

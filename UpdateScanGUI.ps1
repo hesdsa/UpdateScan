@@ -2826,11 +2826,8 @@ $btnRegTask.Add_Click({
             $lblTaskStatus.Text = '计划任务注册中…（如未弹出授权窗口请重试）'
         } catch { $lblTaskStatus.Text = '已取消（需要管理员授权）' }
     } else {
-        try {
-            Start-Process powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -Time {1}' -f $rp, $cfg.Time) -WindowStyle Hidden -Wait
-        } catch { }
+        try { & $rp -Time $cfg.Time *>$null } catch { }
     }
-    Start-Sleep -Seconds 2
     $lblTaskStatus.Text = Get-TaskBriefGui
 })
 $btnRemoveTask.Add_Click({
@@ -2839,14 +2836,13 @@ $btnRemoveTask.Add_Click({
     $r = [System.Windows.Forms.MessageBox]::Show('确定删除每日计划任务吗？（不影响手动扫描）', '删除计划任务', 'YesNo', 'Warning', 'Button2')
     if ($r -ne [System.Windows.Forms.DialogResult]::Yes) { return }
     $rp = Join-Path $base 'Register-DailyTask.ps1'
-    Start-Process powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -Remove' -f $rp) -WindowStyle Hidden -Wait
+    try { & $rp -Remove *>$null } catch { }
     if (Get-ScheduledTask -TaskName 'Daily-UpdateScan' -ErrorAction SilentlyContinue) {
         $a = [System.Windows.Forms.MessageBox]::Show('普通权限删除失败（任务可能以管理员注册）。以管理员身份重试？', 'UpdateScan', 'YesNo', 'Question')
         if ($a -eq [System.Windows.Forms.DialogResult]::Yes) {
-            try { Start-Process powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -Remove' -f $rp) -Verb RunAs } catch { }
+            try { Start-Process powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -Remove' -f $rp) -Verb RunAs -Wait } catch { }
         }
     }
-    Start-Sleep -Seconds 2
     $lblTaskStatus.Text = Get-TaskBriefGui
 })
 $btnBrowse.Add_Click({

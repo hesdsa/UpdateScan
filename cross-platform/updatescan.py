@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-UpdateScan Cross-Platform Engine (macOS, Linux, and Windows CLI/Web/MCP) — v3.25
+UpdateScan Cross-Platform Engine (macOS, Linux, and Windows CLI/Web/MCP) — v3.26
 Zero third-party dependencies (100% Python 3.8+ Standard Library).
 
 Capabilities:
@@ -37,7 +37,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-UPDATESCAN_VERSION = "3.25"
+UPDATESCAN_VERSION = "3.26"
 DEFAULT_EXCLUDES = ["zemax", "autodesk", "autocad", "cad"]
 
 ENGINEERING_PRESETS: List[Dict[str, str]] = [

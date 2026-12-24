@@ -111,7 +111,7 @@ $partialWindowsSearch = & $mod {
     try { Invoke-WindowsUpdateScan } catch { $_.Exception.Message }
 }
 Assert ($partialWindowsSearch -match '结果码 3.*0x[0-9A-F]{8}') 'Incomplete Windows Update searches report their result and warning instead of zero updates'
-Assert ((Get-UpdateScanVersion) -eq '3.25') 'Version is 3.25'
+Assert ((Get-UpdateScanVersion) -eq '3.26') 'Version is 3.26'
 Assert ((Compare-Version -A '1.2.3-rc.1' -B '1.2.3-rc.2') -eq -1) 'Pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3-beta.2' -B '1.2.3-beta.11') -eq -1) 'Multi-digit pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3' -B '1.2.3-rc.1') -eq 1) 'Stable version sorts after its pre-release'
@@ -1439,7 +1439,7 @@ $mcpSer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
 $mcpLines = @($mcpStdout -split "`n" | Where-Object { $_.Trim() })
 Assert ($mcpProc.ExitCode -eq 0 -and [string]::IsNullOrEmpty($mcpStderr) -and $mcpLines.Count -eq 6) 'UpdateScan.exe --mcp exits cleanly with zero stderr and keeps notifications silent'
 $rInit = $mcpSer.DeserializeObject($mcpLines[0])
-Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.25') 'MCP initialize negotiates protocol and reports serverInfo'
+Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.26') 'MCP initialize negotiates protocol and reports serverInfo'
 $rTools = $mcpSer.DeserializeObject($mcpLines[1])
 Assert (@($rTools['result']['tools']).Count -eq 7) 'MCP tools/list exposes all 7 read-only UpdateScan tools'
 $rUpdPayload = $mcpSer.DeserializeObject($mcpSer.DeserializeObject($mcpLines[3])['result']['content'][0]['text'])
@@ -1589,6 +1589,10 @@ $dsHarnessDb = $db.Apps | Where-Object { $_.Name -eq 'DeepSeek Harness' } | Sele
 Assert ($ghCliDb.WingetId -eq 'GitHub.cli' -and $dsHarnessDb.WingetId -eq 'DeepSeek.DeepSeekHarnessDesktop') 'GitHub CLI and DeepSeek Harness map their WingetIds so matched updates become selectable'
 
 Assert ($guiTxt -match '\$prefetchPool\s*=\s*New-UpdateScanRunspacePool\s+-MaxParallel\s+3') 'GUI prefetches direct installers in parallel while keeping installations serial'
+
+$vbsPath = Join-Path $root 'Run-DailyScan.vbs'
+$regTaskSrc = Get-Content -LiteralPath (Join-Path $root 'Register-DailyTask.ps1') -Raw -Encoding UTF8
+Assert ((Test-Path -LiteralPath $vbsPath) -and ($regTaskSrc -match 'wscript\.exe') -and ($regTaskSrc -match 'Run-DailyScan\.vbs')) 'Daily task uses zero-flash wscript Run-DailyScan.vbs launcher'
 
 Write-Output ('ALL_TESTS_PASSED '+$script:passed)
 Write-Output ('FIXTURES '+$work)

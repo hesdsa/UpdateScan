@@ -2,7 +2,7 @@
 ; Works seamlessly with UpdateScan v3.17+ Dual-Mode Data Directory (%LOCALAPPDATA%\UpdateScan when installed under Program Files)
 
 #ifndef MyAppVersion
-  #define MyAppVersion "3.25"
+  #define MyAppVersion "3.26"
 #endif
 #define MyAppName "UpdateScan"
 #define MyAppPublisher "UpdateScan Contributors"
@@ -55,6 +55,7 @@ Source: "..\Menu.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\PCTools.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\PCTools.vbs"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\UpdateScan.vbs"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Run-DailyScan.vbs"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Register-DailyTask.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Repair-UpdateTask.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\appdb.json"; DestDir: "{app}"; Flags: ignoreversion

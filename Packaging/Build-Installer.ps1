@@ -69,7 +69,7 @@ $runtimeFiles = @(
     'UpdateScan.exe','UpdateScan.Host.cs','UpdateScanGUI.ps1','UpdateScan.Shared.psm1',
     'UpdateScan.Mcp.ps1','UpdateScan.Resources.ps1','UpdateScan.PaviseUpdate.ps1',
     'UpdateScan.ElevatedInstall.ps1','Check-Updates.ps1','Config.ps1','Menu.ps1',
-    'PCTools.ps1','PCTools.vbs','UpdateScan.vbs','Register-DailyTask.ps1','Repair-UpdateTask.ps1',
+    'PCTools.ps1','PCTools.vbs','UpdateScan.vbs','Run-DailyScan.vbs','Register-DailyTask.ps1','Repair-UpdateTask.ps1',
     'appdb.json','UpdateScan.ico','PCTools.ico','UpdateScan.Dragon.png',
     'UpdateScan.WhiteDragon.gif','UpdateScan.WhiteDragon.LICENSE.txt','README.md','优化记录.md'
 )
@@ -100,18 +100,6 @@ $isccCandidates = @(
 ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
 $iscc = @($isccCandidates)[0]
 $issPath = Join-Path $pkgDir 'UpdateScan.iss'
-# Inno Setup 官方安装包不含简体中文语言包（属非官方翻译）：构建时尽力从官方仓库获取，失败则回退英文界面
-$cnIsl = Join-Path $pkgDir 'Languages\ChineseSimplified.isl'
-if ($iscc -and -not (Test-Path -LiteralPath $cnIsl)) {
-    try {
-        New-Item -ItemType Directory -Path (Split-Path -Parent $cnIsl) -Force | Out-Null
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial/ChineseSimplified.isl' -OutFile $cnIsl -TimeoutSec 30
-    } catch {
-        Remove-Item -LiteralPath $cnIsl -Force -ErrorAction SilentlyContinue
-        Write-Host '  [INFO] 未能获取简体中文语言包，安装向导将使用英文界面。' -ForegroundColor Yellow
-    }
-}
 if ($iscc) {
     & $iscc "/DMyAppVersion=$version" $issPath
     if ($LASTEXITCODE -ne 0) { throw "ISCC.exe failed with exit code $LASTEXITCODE" }

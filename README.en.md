@@ -1,4 +1,4 @@
-# UpdateScan (v3.25)
+# UpdateScan (v3.26)
 
 [![Multi-OS CI](https://github.com/hesdsa/UpdateScan/actions/workflows/ci.yml/badge.svg)](https://github.com/hesdsa/UpdateScan/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/hesdsa/UpdateScan?label=Release&color=2563eb)](https://github.com/hesdsa/UpdateScan/releases/latest)
@@ -14,10 +14,10 @@
 
 | Platform | Package | Requirements | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Windows 10 / 11 (Installer)** | `UpdateScan-Setup-v3.25.exe` | Built-in PowerShell 5.1 | Standard Inno Setup wizard, native zero-console GUI |
-| **Windows 10 / 11 (Portable)** | `UpdateScan-v3.25-Portable.zip` | Unzip & run | Double-click `UpdateScan.exe`, full `PCTools` included |
-| **macOS (Apple Silicon / Intel)** | `UpdateScan-v3.25-macOS-Universal.tar.gz` | Python 3.8+ (zero `pip` deps) | Homebrew, `mas`, `/Applications`, `-i` interactive, `--web`, `--mcp` |
-| **Linux (Debian / Fedora / Arch)** | `UpdateScan-v3.25-Linux-Universal.tar.gz` | Python 3.8+ (zero `pip` deps) | APT, DNF, Pacman, Flatpak, Snap, AppImage, `-i`, `--web`, `--mcp` |
+| **Windows 10 / 11 (Installer)** | `UpdateScan-Setup-v3.26.exe` | Built-in PowerShell 5.1 | Standard Inno Setup wizard, native zero-console GUI |
+| **Windows 10 / 11 (Portable)** | `UpdateScan-v3.26-Portable.zip` | Unzip & run | Double-click `UpdateScan.exe`, full `PCTools` included |
+| **macOS (Apple Silicon / Intel)** | `UpdateScan-v3.26-macOS-Universal.tar.gz` | Python 3.8+ (zero `pip` deps) | Homebrew, `mas`, `/Applications`, `-i` interactive, `--web`, `--mcp` |
+| **Linux (Debian / Fedora / Arch)** | `UpdateScan-v3.26-Linux-Universal.tar.gz` | Python 3.8+ (zero `pip` deps) | APT, DNF, Pacman, Flatpak, Snap, AppImage, `-i`, `--web`, `--mcp` |
 | **Checksums** | `SHA256SUMS.txt` | — | Automated GitHub Actions SHA-256 verification manifest |
 
 ---

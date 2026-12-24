@@ -73,9 +73,15 @@ if ($Install -and -not $isAdmin) {
 $extra  = ''
 if ($Install)   { $extra += ' -Install' }
 if ($CleanJunk) { $extra += ' -CleanJunk' }
-$argStr = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$ScriptPath`" -OnceDaily$extra"
-
-$action   = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $argStr
+$vbsLauncher = Join-Path (Split-Path -Parent $ScriptPath) 'Run-DailyScan.vbs'
+if (Test-Path -LiteralPath $vbsLauncher) {
+    # 通过 wscript.exe + WScript.Shell.Run(..., 0, True) 静默拉起，避免 powershell.exe -WindowStyle Hidden 闪黑窗
+    $argStr = "//B //NoLogo `"$vbsLauncher`" -OnceDaily$extra"
+    $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument $argStr
+} else {
+    $argStr = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$ScriptPath`" -OnceDaily$extra"
+    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $argStr
+}
 $trigger  = New-ScheduledTaskTrigger -Daily -At $Time
 # 备用触发：登录后 10 分钟（应对 10:00 机器睡眠/关机错过的情况；引擎的 -OnceDaily 保证每天最多跑一次）
 $logonTrigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
