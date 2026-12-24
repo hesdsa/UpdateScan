@@ -9,6 +9,7 @@
         "WeChat",
         "微信"
       ],
+      "WingetId": "Tencent.WeChat.Universal",
       "Latest": "4.2.0.13",
       "Desc": "腾讯微信 PC 客户端",
       "Api": {
@@ -1204,14 +1205,18 @@
     {
       "Name": "Windows Terminal",
       "Match": [
-        "Windows Terminal"
+        "Windows Terminal",
+        "Windows 终端"
       ],
+      "WingetId": "Microsoft.WindowsTerminal",
       "Latest": "1.25.2733.0",
       "Desc": "微软终端",
       "Api": {
-        "Kind": "Winget",
-        "Id": "Microsoft.WindowsTerminal"
-      }
+        "Kind": "Regex",
+        "Url": "https://github.com/microsoft/terminal/releases/latest",
+        "Regex": "<meta\\s+property=\"og:url\"\\s+content=\"[^\"]+/releases/tag/v?(\\d+(?:\\.\\d+)+)\""
+      },
+      "Download": "https://github.com/microsoft/terminal/releases/latest"
     },
     {
       "Name": "Microsoft Outlook",

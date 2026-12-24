@@ -111,7 +111,7 @@ $partialWindowsSearch = & $mod {
     try { Invoke-WindowsUpdateScan } catch { $_.Exception.Message }
 }
 Assert ($partialWindowsSearch -match '结果码 3.*0x[0-9A-F]{8}') 'Incomplete Windows Update searches report their result and warning instead of zero updates'
-Assert ((Get-UpdateScanVersion) -eq '3.26') 'Version is 3.26'
+Assert ((Get-UpdateScanVersion) -eq '3.27') 'Version is 3.27'
 Assert ((Compare-Version -A '1.2.3-rc.1' -B '1.2.3-rc.2') -eq -1) 'Pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3-beta.2' -B '1.2.3-beta.11') -eq -1) 'Multi-digit pre-release identifiers compare numerically'
 Assert ((Compare-Version -A '1.2.3' -B '1.2.3-rc.1') -eq 1) 'Stable version sorts after its pre-release'
@@ -1439,7 +1439,7 @@ $mcpSer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
 $mcpLines = @($mcpStdout -split "`n" | Where-Object { $_.Trim() })
 Assert ($mcpProc.ExitCode -eq 0 -and [string]::IsNullOrEmpty($mcpStderr) -and $mcpLines.Count -eq 6) 'UpdateScan.exe --mcp exits cleanly with zero stderr and keeps notifications silent'
 $rInit = $mcpSer.DeserializeObject($mcpLines[0])
-Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.26') 'MCP initialize negotiates protocol and reports serverInfo'
+Assert ($rInit['result']['protocolVersion'] -eq '2025-03-26' -and $rInit['result']['serverInfo']['name'] -eq 'updatescan' -and $rInit['result']['serverInfo']['version'] -eq '3.27') 'MCP initialize negotiates protocol and reports serverInfo'
 $rTools = $mcpSer.DeserializeObject($mcpLines[1])
 Assert (@($rTools['result']['tools']).Count -eq 7) 'MCP tools/list exposes all 7 read-only UpdateScan tools'
 $rUpdPayload = $mcpSer.DeserializeObject($mcpSer.DeserializeObject($mcpLines[3])['result']['content'][0]['text'])
@@ -1593,6 +1593,19 @@ Assert ($guiTxt -match '\$prefetchPool\s*=\s*New-UpdateScanRunspacePool\s+-MaxPa
 $vbsPath = Join-Path $root 'Run-DailyScan.vbs'
 $regTaskSrc = Get-Content -LiteralPath (Join-Path $root 'Register-DailyTask.ps1') -Raw -Encoding UTF8
 Assert ((Test-Path -LiteralPath $vbsPath) -and ($regTaskSrc -match 'wscript\.exe') -and ($regTaskSrc -match 'Run-DailyScan\.vbs')) 'Daily task uses zero-flash wscript Run-DailyScan.vbs launcher'
+
+# v3.27 regressions: 3-segment official prefix match (WeChat 4.2.2 vs 4.2.2.8), Windows Terminal official GitHub feed, and GUI catalog opt-in toggle
+$wcMerged = @(Get-USMergedUpdates -WingetList @(
+    [pscustomobject]@{Name='微信'; Id='Tencent.WeChat.Universal'; CurrentVersion='4.2.1.11'; AvailableVersion='4.2.2.8'; Source='winget'}
+) -DomesticList @(
+    [pscustomobject]@{Name='微信'; Id='Tencent.WeChat.Universal'; WingetId='Tencent.WeChat.Universal'; CurrentVersion='4.2.1.11'; AvailableVersion='4.2.2'; Source='官方'; ManualOnly=$false}
+) -PublisherVersions @{'微信'='4.2.2'})
+Assert ($wcMerged.Count -eq 1 -and $wcMerged[0].Action -eq '自动升级' -and $wcMerged[0].InstallVersion -eq '4.2.2.8') '3-segment official version prefix-matches 4-segment WinGet build (WeChat)'
+
+$wtDb = $db.Apps | Where-Object { $_.Name -eq 'Windows Terminal' } | Select-Object -First 1
+Assert (($wtDb.Match -contains 'Windows 终端') -and $wtDb.WingetId -eq 'Microsoft.WindowsTerminal' -and $wtDb.Api.Url -like 'https://github.com/microsoft/terminal/*') 'Windows Terminal matches localized name and uses official GitHub Releases source'
+
+Assert ($guiTxt -match '\$chkAllowCatalog' -and $guiTxt -match 'AllowCatalogSelect') 'GUI exposes AllowCatalogSelect opt-in toggle for WinGet catalog updates'
 
 Write-Output ('ALL_TESTS_PASSED '+$script:passed)
 Write-Output ('FIXTURES '+$work)

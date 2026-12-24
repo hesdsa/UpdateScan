@@ -2,7 +2,7 @@
 # UpdateScan 子模块 1/4：软件清单枚举、WinGet/Store/官网并发版本源查询、本地发布清单嗅探与双源合并
 $script:WingetJsonUnsupported = $true
 # ---------------- 版本 ----------------
-function Get-UpdateScanVersion { return '3.26' }
+function Get-UpdateScanVersion { return '3.27' }
 
 function Resolve-USAppDbCachePath {
     param([string]$DbPath)
@@ -968,7 +968,7 @@ $script:USAppDbRefreshJob  = $null # 后台刷新作业句柄（防重复启动�
 
 function Invoke-UpdateScanWeb {
     <# 抓取网页/接口原始文本；失败返回 $null。PS5.1 需显式启用 TLS1.2。对瞬时网络/TLS 抖动自动重试 1 次。 #>
-    param([string]$Url, [hashtable]$Headers, [int]$TimeoutSec = 12, [string]$UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 UpdateScan/3.26', [switch]$HeadRedirect, [switch]$HeadMetadata, [int]$MaxAttempts = 2)
+    param([string]$Url, [hashtable]$Headers, [int]$TimeoutSec = 12, [string]$UserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 UpdateScan/3.27', [switch]$HeadRedirect, [switch]$HeadMetadata, [int]$MaxAttempts = 2)
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $attempts = [Math]::Max(1, $MaxAttempts)
     for ($try = 1; $try -le $attempts; $try++) {
@@ -2380,10 +2380,15 @@ function Select-USPublisherUpdateRoutes {
             $row.Note = '按官网目标自动更新，安装后回验'
         } else {
             $packageId = [string]$row.WingetId
+            $officialSegments = @(([string]$official).Trim() -split '\.' | Where-Object { $_ -ne '' })
+            $canPrefixMatch = ($officialSegments.Count -ge 2 -and $officialSegments.Count -le 3 -and ([string]$official).Trim() -match '^\d+(?:\.\d+){1,2}$')
             $matchingCatalog = $Catalog | Where-Object {
+                $catAvail = ([string]$_.AvailableVersion).Trim()
+                $exactVerMatch = (Compare-Version -A $catAvail -B $official) -eq 0
+                $prefixVerMatch = $canPrefixMatch -and $catAvail.StartsWith(([string]$official).Trim() + '.', [StringComparison]::OrdinalIgnoreCase) -and (Compare-Version -A $local -B $official) -eq -1
                 $packageId -and ($byPackage[$packageId] -or $publisherRow.WingetId -eq $packageId) -and
                 $_.Id -eq $packageId -and $_.Source -eq 'winget' -and
-                (Compare-Version -A ([string]$_.AvailableVersion) -B $official) -eq 0 -and
+                ($exactVerMatch -or $prefixVerMatch) -and
                 (Compare-Version -A ([string]$_.CurrentVersion) -B $local) -eq 0
             } | Select-Object -First 1
             if ($matchingCatalog -and $publisherRow -and (-not $row.ManualOnly -or $row.PublisherCatalogMatch)) {

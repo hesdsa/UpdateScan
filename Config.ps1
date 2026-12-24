@@ -24,7 +24,7 @@
 $script:USConfigOrder = @(
     'Time', 'Excludes', 'SkipApps', 'KeepDays', 'MaxParallel',
     'InstallLocation', 'AutoWindows', 'AutoDriver', 'MinimizeToTray', 'RememberWindow',
-    'JunkMinAgeHours', 'AutoRestorePoint', 'WuMaxAutoDownloadMB'
+    'JunkMinAgeHours', 'AutoRestorePoint', 'WuMaxAutoDownloadMB', 'AllowCatalogSelect'
 )
 
 $script:USConfigDefaults = [ordered]@{
@@ -41,6 +41,7 @@ $script:USConfigDefaults = [ordered]@{
     JunkMinAgeHours  = '24'
     AutoRestorePoint = 'true'
     WuMaxAutoDownloadMB = '2048'
+    AllowCatalogSelect = 'true'
 }
 
 $script:USConfigHelp = @(
@@ -58,7 +59,8 @@ $script:USConfigHelp = @(
     '# JunkMinAgeHours = 垃圾清理保护窗：只清理修改时间早于 N 小时的文件（防止误删正在使用的文件）',
     '# AutoRestorePoint = 自动安装更新前创建系统还原点（true/false；需管理员与系统还原开启）',
     '# WuMaxAutoDownloadMB = 命令行每日任务中单个 Windows 更新允许自动下载的最大体积（MB，0=不限制）。',
-    '#                    超过的更新只写进报告不自动下载（大版本更新常有数 GB，会把扫描拖上几十分钟；界面手动勾选安装不受此限）'
+    '#                    超过的更新只写进报告不自动下载（大版本更新常有数 GB，会把扫描拖上几十分钟；界面手动勾选安装不受此限）',
+    '# AllowCatalogSelect = 图形界面允许手动勾选「官网待核实」的 WinGet 目录更新（true/false；仍不自动预勾选）'
 )
 
 function Test-UpdateScanProtectedInstallDir {

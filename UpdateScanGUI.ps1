@@ -64,6 +64,7 @@ $cfg = [ordered]@{
     AutoDriver      = $false
     MinimizeToTray  = $true
     RememberWindow  = $true
+    AllowCatalogSelect = $true
     AutoRestorePoint = $true
 }
 function Read-ConfigGui {
@@ -76,6 +77,7 @@ function Read-ConfigGui {
     $cfg.AutoDriver      = ("$($c.AutoDriver)" -eq 'true')
     $cfg.MinimizeToTray  = ("$($c.MinimizeToTray)" -ne 'false')
     $cfg.RememberWindow  = ("$($c.RememberWindow)" -ne 'false')
+    $cfg.AllowCatalogSelect = ("$($c.AllowCatalogSelect)" -ne 'false')
     $cfg.AutoRestorePoint = ("$($c.AutoRestorePoint)" -ne 'false')
     $cfg.SkipApps        = @([string]$c.SkipApps -split '[;,，；\s]+' | Where-Object { $_ })
     # 把命令行菜单设置的 Excludes 关键词也纳入，两端「永不更新」语义统一
@@ -92,6 +94,7 @@ function Write-ConfigGui {
         SkipApps        = (($cfg.SkipApps | Where-Object { $_ }) -join ',')
         MinimizeToTray  = $cfg.MinimizeToTray.ToString().ToLower()
         RememberWindow  = $cfg.RememberWindow.ToString().ToLower()
+        AllowCatalogSelect = $cfg.AllowCatalogSelect.ToString().ToLower()
         AutoRestorePoint = $cfg.AutoRestorePoint.ToString().ToLower()
     }
 }
@@ -781,7 +784,10 @@ $appsBody = {
     # 但官方安装包能下载、能静默装、能回验版本，效果与自动升级一致。安装仍串行执行（避免安装器抢锁），
     # 同时启动 3 路后台预下载池提前拉取并校验后续安装包，显著缩短批量更新总耗时。
     $directItems = @($AppItems | Where-Object { $_.Action -in @('自动安装','商店更新','交互安装','Steam 更新','资源更新') })
-    $wingetItems = @($AppItems | Where-Object { $_.Action -eq '自动升级' })
+    $wingetItems = @($AppItems | Where-Object {
+        $_.Action -eq '自动升级' -or
+        ($_.Action -eq '官网待核实' -and $_.CatalogVersion -and $_.Id -notmatch '^(store|domestic|rollout|steam|resource|choco|scoop):')
+    })
     $prefetchPool = $null
     $prefetchJobs = @{}
     try {
@@ -886,8 +892,10 @@ $appsBody = {
             continue
         }
         if (-not $a.Id -or $a.Id -match '\s') { $queue.Enqueue(@{ kind='app-done'; id=$a.Id; name=$a.Name; ok=$false; code=-2; note='应用 ID 异常'; target=[string]$a.Available }); continue }
+        $wgTargetVer = if ($a.Available) { [string]$a.Available } else { [string]$a.CatalogVersion }
+        $wgInstallVer = if ($a.InstallVersion) { [string]$a.InstallVersion } else { [string]$a.CatalogVersion }
         $ps = [powershell]::Create(); $ps.RunspacePool = $pool
-        [void]$ps.AddScript($block).AddArgument($a.Id).AddArgument($a.Name).AddArgument($InstallLocation).AddArgument($queue).AddArgument($slot).AddArgument([string]$a.Available).AddArgument($stopState).AddArgument([string]$a.InstallVersion)
+        [void]$ps.AddScript($block).AddArgument($a.Id).AddArgument($a.Name).AddArgument($InstallLocation).AddArgument($queue).AddArgument($slot).AddArgument($wgTargetVer).AddArgument($stopState).AddArgument($wgInstallVer)
         $slot++
         $out = New-Object System.Management.Automation.PSDataCollection[psobject]
         # 输入集合不能传 $null（BeginInvoke 的泛型重载会抛 ArgumentNullException）
@@ -1758,9 +1766,41 @@ $pageScan.Controls.AddRange(@($statApps,$statWu,$statSkip))
 
 $cardApp = New-USCard -X 24 -Y 226 -W 942 -H 236
 $cardApp.Controls.Add((New-USLabel -Text '软件更新' -X 16 -Y 6 -W 100 -H 24 -Font $F.H2 -Color $T.Text))
-$lblAppSel = New-USLabel -Text '' -X 724 -Y 8 -W 200 -H 22 -Font $F.Small -Color $T.Muted -Align 'MiddleRight'
+$lblAppSel = New-USLabel -Text '' -X 764 -Y 8 -W 160 -H 22 -Font $F.Small -Color $T.Muted -Align 'MiddleRight'
 $cardApp.Controls.Add($lblAppSel)
-$lblPublisherSummary = New-USLabel -Text '等待查询官网' -X 112 -Y 8 -W 600 -H 22 -Font $F.Small -Color $T.Muted
+$chkAllowCatalog = [System.Windows.Forms.CheckBox]::new()
+$chkAllowCatalog.Text = '允许勾选目录更新'
+$chkAllowCatalog.Font = $F.Small
+$chkAllowCatalog.ForeColor = $T.Muted
+$chkAllowCatalog.BackColor = $T.Card
+$chkAllowCatalog.SetBounds(610, 7, 144, 24)
+$chkAllowCatalog.Checked = [bool]$cfg.AllowCatalogSelect
+$chkAllowCatalog.Add_CheckedChanged({
+    $allow = [bool]$chkAllowCatalog.Checked
+    $cfg.AllowCatalogSelect = $allow
+    if (-not $SelfTest) {
+        try { Set-UpdateScanConfigValues -BaseDir $base -Values @{ AllowCatalogSelect = $allow.ToString().ToLower() } | Out-Null } catch { }
+    }
+    $lvApp.BeginUpdate()
+    try {
+        foreach ($li in $lvApp.Items) {
+            if ($li.Tag -and [bool]$li.Tag.CatalogEligible) {
+                $li.Tag.Selectable = $allow
+                if ($allow) {
+                    if ($li.SubItems.Count -ge 5) { $li.SubItems[4].Text = 'WinGet 目录可用（手动勾选以升级）' }
+                    $li.ForeColor = $T.Text
+                } else {
+                    $li.Checked = $false
+                    if ($li.SubItems.Count -ge 5) { $li.SubItems[4].Text = $(if ($li.Tag.Note) { [string]$li.Tag.Note } else { '需要确认更新渠道' }) }
+                    $li.ForeColor = $T.Muted
+                }
+            }
+        }
+    } finally { $lvApp.EndUpdate() }
+    Update-SelLabels
+})
+$cardApp.Controls.Add($chkAllowCatalog)
+$lblPublisherSummary = New-USLabel -Text '等待查询官网' -X 112 -Y 8 -W 486 -H 22 -Font $F.Small -Color $T.Muted
 $lblPublisherSummary.AutoEllipsis = $true
 $cardApp.Controls.Add($lblPublisherSummary)
 $lvApp = New-USList -X 12 -Y 36 -W 918 -H 192 -Columns @('软件','当前版本','目标版本','来源','更新方式 / 状态') -Widths @(235,112,112,146,293)
@@ -1818,8 +1858,9 @@ function Update-USScanLayout {
     $cardApp.SetBounds(24, $appTop, $width, $appHeight)
     $cardWu.SetBounds(24, $cardApp.Bottom + 12, $width, ($updatesHeight - $appHeight))
     $lblAppSel.Left = $width - $lblAppSel.Width - 16
+    $chkAllowCatalog.Left = $lblAppSel.Left - $chkAllowCatalog.Width - 10
     $lblWuSel.Left = $width - $lblWuSel.Width - 16
-    $lblPublisherSummary.Width = $lblAppSel.Left - $lblPublisherSummary.Left - 12
+    $lblPublisherSummary.Width = [Math]::Max(80, $chkAllowCatalog.Left - $lblPublisherSummary.Left - 10)
     $lvApp.Size = [System.Drawing.Size]::new(($width - 24), ($cardApp.Height - 44))
     $lvWu.Size = [System.Drawing.Size]::new(($width - 24), ($cardWu.Height - 44))
     $scrollbar = [System.Windows.Forms.SystemInformation]::VerticalScrollBarWidth
@@ -2717,7 +2758,7 @@ $btnTrendRefresh.Add_Click({ Update-TrendPage })
 $btnInstall.Add_Click({
     if ($script:InstallRunning -or $script:ScanRunning) { return }
     $selApps = @($lvApp.Items | Where-Object { $_.Checked -and $_.Tag.Selectable } | ForEach-Object {
-        @{ Name=$_.Text; Id=$_.Tag.Id; WingetId=$_.Tag.WingetId; Current=$_.Tag.Current; Available=$_.Tag.Available; InstallVersion=$_.Tag.InstallVersion; Source=$_.Tag.Source; Action=$_.Tag.Action; Url=$_.Tag.Url; ManualOnly=$_.Tag.ManualOnly }
+        @{ Name=$_.Text; Id=$_.Tag.Id; WingetId=$_.Tag.WingetId; Current=$_.Tag.Current; Available=$_.Tag.Available; CatalogVersion=$_.Tag.CatalogVersion; InstallVersion=$_.Tag.InstallVersion; Source=$_.Tag.Source; Action=$_.Tag.Action; Url=$_.Tag.Url; ManualOnly=$_.Tag.ManualOnly }
     })
     $selWu = @($lvWu.Items | Where-Object { $script:WuScanVerified -and $_.Checked } | ForEach-Object {
         @{ Type=$_.Tag.Type; Title=$_.Tag.Title; SizeMB=$_.Tag.SizeMB; Reboot=$_.Tag.Reboot; Match=$_.Tag.Match; Kb=$_.Tag.Kb }
@@ -3066,9 +3107,13 @@ $processMessages = {
                         }
                         # 排除项不可选。手动/需确认项可选；勾选只代表用户显式授权，
                         # 安装器仍做签名、目标版本和回验，不会绕过安全门禁。
+                        $isCatalogEligible = ($a.Action -eq '官网待核实') -and (-not $skip) -and
+                            [bool]$a.CatalogVersion -and
+                            ($a.Id -notmatch '^(store|domestic|rollout|steam|resource|choco|scoop):')
+                        $a.CatalogEligible = $isCatalogEligible
                         $a.Selectable = -not $skip -and $a.Id -notmatch '^(choco|scoop):' -and
                             ($a.Id -notlike 'store:*' -or $a.Action -eq '商店更新') -and
-                            $a.Action -notin @('原渠道更新','官网待核实','等待自动更新')
+                            ($a.Action -notin @('原渠道更新','官网待核实','等待自动更新') -or ($isCatalogEligible -and $chkAllowCatalog.Checked))
                         $li.Tag = $a
                         if ($skip) {
                             $script:ExcludedCount++
@@ -3084,6 +3129,10 @@ $processMessages = {
                             $li.Checked = $false
                             [void]$li.SubItems.Add('勾选后打开原厂安装窗口，完成后自动回验')
                             $li.ForeColor = $T.Orange
+                        } elseif ($isCatalogEligible -and $chkAllowCatalog.Checked) {
+                            $li.Checked = $false
+                            [void]$li.SubItems.Add('WinGet 目录可用（手动勾选以升级）')
+                            $li.ForeColor = $T.Text
                         } elseif ($a.Action -in @('需确认', '原渠道更新','官网待核实','等待自动更新')) {
                             $li.Checked = $false
                             $actionNote = if ($a.Note) { [string]$a.Note }
@@ -3509,6 +3558,7 @@ if ($SelfTest) {
     if ($lvApp.CheckedItems.Count -ne 2 -or $lvApp.Items[1].Checked -or $lvApp.Items[5].Checked) {
         throw 'SELFTEST: smart selection did not restore recommended items only'
     }
+    $chkAllowCatalog.Checked = $false
     $script:MsgQueue.Enqueue(@{kind='apps'; data=@(
         @{Name='Fixture catalog hint';Id='Fixture.Catalog';CatalogVersion='2.0';Source='winget';Action='官网待核实'},
         @{Name='Fixture staged update';Id='Fixture.Rollout';Current='1.0';Available='2.0';Source='官方';Action='等待自动更新'},
@@ -3518,6 +3568,10 @@ if ($SelfTest) {
     if ($btnSelAll.Enabled -or $btnInstall.Enabled -or $lvApp.CheckedItems.Count -ne 0 -or
         $lblAppSel.Text -ne '当前无可勾选的软件更新' -or $lblHint.Text -notlike '暂无可安装项*') {
         throw 'SELFTEST: unavailable updates do not explain disabled selection'
+    }
+    $chkAllowCatalog.Checked = $true
+    if (-not $lvApp.Items[0].Tag.Selectable -or $lvApp.Items[1].Tag.Selectable -or $lvApp.CheckedItems.Count -ne 0) {
+        throw 'SELFTEST: catalog opt-in toggle did not unlock WinGet catalog updates safely'
     }
     foreach ($size in @($form.MinimumSize, [Drawing.Size]::new(1440, 900))) {
         $form.Size = $size

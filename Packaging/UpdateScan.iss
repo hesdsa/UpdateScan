@@ -2,7 +2,7 @@
 ; Works seamlessly with UpdateScan v3.17+ Dual-Mode Data Directory (%LOCALAPPDATA%\UpdateScan when installed under Program Files)
 
 #ifndef MyAppVersion
-  #define MyAppVersion "3.26"
+  #define MyAppVersion "3.27"
 #endif
 #define MyAppName "UpdateScan"
 #define MyAppPublisher "UpdateScan Contributors"
